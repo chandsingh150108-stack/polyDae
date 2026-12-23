@@ -486,11 +486,467 @@
     "sanity_only": true
   },
   "e2": {
+    "llm_latency_ms": {
+      "method": "nearest-rank percentile",
+      "n": 30,
+      "p50_ms": 1452.42,
+      "p95_ms": 2013.251
+    },
     "normalizers": {
       "llm": {
-        "metrics": null,
-        "reason": "ollama_unreachable",
-        "status": "skipped_unavailable"
+        "metrics": {
+          "chat_calls_total": 38,
+          "extra_fields": 118,
+          "field_exact_match": 0.804878,
+          "invalid_output_ids": [
+            "G06",
+            "G07",
+            "G08",
+            "G13",
+            "G14",
+            "P04",
+            "P05",
+            "P06"
+          ],
+          "invalid_output_jobs": 8,
+          "matched_fields": 231,
+          "missing_fields": 56,
+          "normalizer": "llm",
+          "notes_total": 30,
+          "per_entry": {
+            "G01": {
+              "extra": [
+                "entity_type",
+                "first_time_venture",
+                "loan_amount_inr",
+                "own_contribution_pct",
+                "qualifying_promoter_control_pct"
+              ],
+              "gold_fields": 11,
+              "missing": [],
+              "predicted_fields": 16,
+              "schema_valid": true
+            },
+            "G02": {
+              "extra": [
+                "entity_type",
+                "first_time_venture",
+                "loan_amount_inr",
+                "own_contribution_pct",
+                "qualifying_promoter_control_pct"
+              ],
+              "gold_fields": 11,
+              "missing": [],
+              "predicted_fields": 16,
+              "schema_valid": true
+            },
+            "G03": {
+              "extra": [
+                "entity_type",
+                "first_time_venture",
+                "loan_amount_inr",
+                "own_contribution_pct",
+                "qualifying_promoter_control_pct"
+              ],
+              "gold_fields": 11,
+              "missing": [],
+              "predicted_fields": 16,
+              "schema_valid": true
+            },
+            "G04": {
+              "extra": [
+                "entity_type",
+                "first_time_venture",
+                "loan_amount_inr",
+                "own_contribution_pct",
+                "qualifying_promoter_control_pct"
+              ],
+              "gold_fields": 11,
+              "missing": [],
+              "predicted_fields": 16,
+              "schema_valid": true
+            },
+            "G05": {
+              "extra": [
+                "entity_type",
+                "first_time_venture",
+                "loan_amount_inr",
+                "own_contribution_pct",
+                "qualifying_promoter_control_pct"
+              ],
+              "gold_fields": 11,
+              "missing": [],
+              "predicted_fields": 16,
+              "schema_valid": true
+            },
+            "G06": {
+              "extra": [],
+              "gold_fields": 7,
+              "missing": [
+                "age",
+                "applicant_category",
+                "defaulted_to_bank",
+                "entity_type",
+                "first_time_venture",
+                "loan_amount_inr",
+                "own_contribution_pct"
+              ],
+              "predicted_fields": 0,
+              "schema_valid": false
+            },
+            "G07": {
+              "extra": [],
+              "gold_fields": 7,
+              "missing": [
+                "age",
+                "applicant_category",
+                "defaulted_to_bank",
+                "entity_type",
+                "first_time_venture",
+                "loan_amount_inr",
+                "own_contribution_pct"
+              ],
+              "predicted_fields": 0,
+              "schema_valid": false
+            },
+            "G08": {
+              "extra": [],
+              "gold_fields": 7,
+              "missing": [
+                "age",
+                "defaulted_to_bank",
+                "entity_type",
+                "first_time_venture",
+                "loan_amount_inr",
+                "own_contribution_pct",
+                "qualifying_promoter_control_pct"
+              ],
+              "predicted_fields": 0,
+              "schema_valid": false
+            },
+            "G09": {
+              "extra": [
+                "entity_type",
+                "first_time_venture",
+                "loan_amount_inr",
+                "own_contribution_pct",
+                "qualifying_promoter_control_pct"
+              ],
+              "gold_fields": 11,
+              "missing": [],
+              "predicted_fields": 16,
+              "schema_valid": true
+            },
+            "G10": {
+              "extra": [
+                "entity_type",
+                "first_time_venture",
+                "loan_amount_inr",
+                "qualifying_promoter_control_pct"
+              ],
+              "gold_fields": 11,
+              "missing": [],
+              "predicted_fields": 15,
+              "schema_valid": true
+            },
+            "G11": {
+              "extra": [
+                "entity_type",
+                "first_time_venture",
+                "loan_amount_inr",
+                "own_contribution_pct",
+                "qualifying_promoter_control_pct"
+              ],
+              "gold_fields": 11,
+              "missing": [],
+              "predicted_fields": 16,
+              "schema_valid": true
+            },
+            "G12": {
+              "extra": [
+                "entity_type",
+                "first_time_venture",
+                "loan_amount_inr",
+                "own_contribution_pct",
+                "qualifying_promoter_control_pct"
+              ],
+              "gold_fields": 11,
+              "missing": [],
+              "predicted_fields": 16,
+              "schema_valid": true
+            },
+            "G13": {
+              "extra": [],
+              "gold_fields": 7,
+              "missing": [
+                "age",
+                "applicant_category",
+                "defaulted_to_bank",
+                "entity_type",
+                "first_time_venture",
+                "loan_amount_inr",
+                "own_contribution_pct"
+              ],
+              "predicted_fields": 0,
+              "schema_valid": false
+            },
+            "G14": {
+              "extra": [],
+              "gold_fields": 7,
+              "missing": [
+                "age",
+                "defaulted_to_bank",
+                "entity_type",
+                "first_time_venture",
+                "loan_amount_inr",
+                "own_contribution_pct",
+                "qualifying_promoter_control_pct"
+              ],
+              "predicted_fields": 0,
+              "schema_valid": false
+            },
+            "G15": {
+              "extra": [
+                "entity_type",
+                "first_time_venture",
+                "loan_amount_inr",
+                "project_cost_inr",
+                "qualifying_promoter_control_pct"
+              ],
+              "gold_fields": 10,
+              "missing": [],
+              "predicted_fields": 15,
+              "schema_valid": true
+            },
+            "G16": {
+              "extra": [
+                "entity_type",
+                "first_time_venture",
+                "loan_amount_inr",
+                "own_contribution_pct",
+                "project_type",
+                "qualifying_promoter_control_pct"
+              ],
+              "gold_fields": 10,
+              "missing": [],
+              "predicted_fields": 16,
+              "schema_valid": true
+            },
+            "G17": {
+              "extra": [
+                "entity_type",
+                "first_time_venture",
+                "loan_amount_inr",
+                "own_contribution_pct",
+                "qualifying_promoter_control_pct"
+              ],
+              "gold_fields": 11,
+              "missing": [],
+              "predicted_fields": 16,
+              "schema_valid": true
+            },
+            "G18": {
+              "extra": [
+                "entity_type",
+                "first_time_venture",
+                "loan_amount_inr",
+                "own_contribution_pct",
+                "qualifying_promoter_control_pct"
+              ],
+              "gold_fields": 11,
+              "missing": [],
+              "predicted_fields": 16,
+              "schema_valid": true
+            },
+            "G19": {
+              "extra": [
+                "activity_on_negative_list",
+                "applicant_category",
+                "defaulted_to_bank",
+                "education_level",
+                "entity_type",
+                "family_availed_pmegp",
+                "first_time_venture",
+                "loan_amount_inr",
+                "own_contribution_pct",
+                "pmegp_judgement_clear",
+                "project_type",
+                "qualifying_promoter_control_pct",
+                "udyam_registered"
+              ],
+              "gold_fields": 3,
+              "missing": [],
+              "predicted_fields": 16,
+              "schema_valid": true
+            },
+            "G20": {
+              "extra": [
+                "entity_type",
+                "first_time_venture",
+                "loan_amount_inr",
+                "own_contribution_pct",
+                "qualifying_promoter_control_pct"
+              ],
+              "gold_fields": 11,
+              "missing": [],
+              "predicted_fields": 16,
+              "schema_valid": true
+            },
+            "P01": {
+              "extra": [
+                "entity_type",
+                "first_time_venture",
+                "loan_amount_inr",
+                "qualifying_promoter_control_pct"
+              ],
+              "gold_fields": 11,
+              "missing": [],
+              "predicted_fields": 15,
+              "schema_valid": true
+            },
+            "P02": {
+              "extra": [
+                "entity_type",
+                "first_time_venture",
+                "loan_amount_inr",
+                "own_contribution_pct",
+                "qualifying_promoter_control_pct"
+              ],
+              "gold_fields": 11,
+              "missing": [],
+              "predicted_fields": 16,
+              "schema_valid": true
+            },
+            "P03": {
+              "extra": [
+                "entity_type",
+                "first_time_venture",
+                "loan_amount_inr",
+                "own_contribution_pct",
+                "qualifying_promoter_control_pct"
+              ],
+              "gold_fields": 11,
+              "missing": [],
+              "predicted_fields": 16,
+              "schema_valid": true
+            },
+            "P04": {
+              "extra": [],
+              "gold_fields": 7,
+              "missing": [
+                "age",
+                "applicant_category",
+                "defaulted_to_bank",
+                "entity_type",
+                "first_time_venture",
+                "loan_amount_inr",
+                "own_contribution_pct"
+              ],
+              "predicted_fields": 0,
+              "schema_valid": false
+            },
+            "P05": {
+              "extra": [],
+              "gold_fields": 7,
+              "missing": [
+                "age",
+                "applicant_category",
+                "defaulted_to_bank",
+                "entity_type",
+                "first_time_venture",
+                "loan_amount_inr",
+                "own_contribution_pct"
+              ],
+              "predicted_fields": 0,
+              "schema_valid": false
+            },
+            "P06": {
+              "extra": [],
+              "gold_fields": 7,
+              "missing": [
+                "age",
+                "defaulted_to_bank",
+                "entity_type",
+                "first_time_venture",
+                "loan_amount_inr",
+                "own_contribution_pct",
+                "qualifying_promoter_control_pct"
+              ],
+              "predicted_fields": 0,
+              "schema_valid": false
+            },
+            "P07": {
+              "extra": [
+                "entity_type",
+                "first_time_venture",
+                "loan_amount_inr",
+                "own_contribution_pct",
+                "qualifying_promoter_control_pct"
+              ],
+              "gold_fields": 11,
+              "missing": [],
+              "predicted_fields": 16,
+              "schema_valid": true
+            },
+            "P08": {
+              "extra": [
+                "entity_type",
+                "first_time_venture",
+                "loan_amount_inr",
+                "own_contribution_pct",
+                "qualifying_promoter_control_pct"
+              ],
+              "gold_fields": 11,
+              "missing": [],
+              "predicted_fields": 16,
+              "schema_valid": true
+            },
+            "P09": {
+              "extra": [
+                "entity_type",
+                "first_time_venture",
+                "loan_amount_inr",
+                "own_contribution_pct",
+                "qualifying_promoter_control_pct"
+              ],
+              "gold_fields": 11,
+              "missing": [],
+              "predicted_fields": 16,
+              "schema_valid": true
+            },
+            "P10": {
+              "extra": [
+                "entity_type",
+                "first_time_venture",
+                "loan_amount_inr",
+                "own_contribution_pct",
+                "project_cost_inr",
+                "qualifying_promoter_control_pct"
+              ],
+              "gold_fields": 10,
+              "missing": [],
+              "predicted_fields": 16,
+              "schema_valid": true
+            }
+          },
+          "repairs_observed": 8,
+          "required_fields_total": 287,
+          "schema_invalid_ids": [
+            "G06",
+            "G07",
+            "G08",
+            "G13",
+            "G14",
+            "P04",
+            "P05",
+            "P06"
+          ],
+          "schema_invalid_jobs": 8,
+          "schema_valid_jobs": 22,
+          "wrong_value_fields": 0
+        },
+        "reason": null,
+        "status": "completed"
       },
       "regex": {
         "extra_fields": 1,
@@ -498,8 +954,8 @@
         "latency_ms": {
           "method": "nearest-rank percentile",
           "n": 30,
-          "p50_ms": 0.306,
-          "p95_ms": 0.755
+          "p50_ms": 0.292,
+          "p95_ms": 0.77
         },
         "matched_fields": 287,
         "missing_fields": 0,
@@ -745,10 +1201,67 @@
     },
     "policies": {
       "auto_accept_llm": {
-        "metrics": null,
-        "paraphrase_agreement": null,
-        "reason": "ollama_unreachable",
-        "status": "skipped_unavailable"
+        "metrics": {
+          "exact_matches": 19,
+          "exact_outcome_accuracy": 0.633333,
+          "gates": {
+            "expected": 2,
+            "matched": 2
+          },
+          "incorrect_ids": [
+            "G06",
+            "G07",
+            "G08",
+            "G13",
+            "G14",
+            "G15",
+            "G16",
+            "P04",
+            "P05",
+            "P06",
+            "P10"
+          ],
+          "n": 30,
+          "needs_review": {
+            "precision": 0.111111,
+            "predicted": 9,
+            "true_positives": 1
+          },
+          "over_abstention": {
+            "expected_terminal": 24,
+            "ids": [
+              "G06",
+              "G07",
+              "G08",
+              "G13",
+              "G14",
+              "P04",
+              "P05",
+              "P06"
+            ],
+            "predicted_needs_review": 8,
+            "rate": 0.333333
+          },
+          "terminal_error_ids": [
+            "G15",
+            "G16",
+            "P10"
+          ],
+          "terminal_error_rate": 0.1,
+          "terminal_error_wilson_95_ci": {
+            "lower": 0.0346,
+            "upper": 0.256211
+          },
+          "terminal_errors": 3,
+          "zero_terminal_errors_wilson_upper_bound_95": 0.113513
+        },
+        "paraphrase_agreement": {
+          "agreement": 1.0,
+          "matches": 10,
+          "mismatches": [],
+          "total": 10
+        },
+        "status": "completed"
       },
       "auto_accept_regex": {
         "exact_matches": 29,
@@ -822,13 +1335,13 @@
     "gold_sha256": "0aaa7989c3a6447b29dd5a1f8683ec78a19edd4bb2e518d67f8ce087171a2bef",
     "json_schema_sha256": "12a5ba538adf79e53de32d5a71213e3b3af55bcaa9f2ce2aa875afa3073a9cc1",
     "llm_preflight": {
-      "mode": "unknown",
+      "mode": "gpu",
       "model": "qwen2.5:1.5b",
-      "model_present": false,
-      "ollama_version": null,
-      "reachable": false,
-      "reason": "ollama_unreachable",
-      "requested_mode": "auto"
+      "model_present": true,
+      "ollama_version": "0.40.25",
+      "reachable": true,
+      "reason": null,
+      "requested_mode": "ollama"
     },
     "manifest_sha256": "28dc281cb1b6b5e4897eb33d767075a4ad5106886978edd790e71dfb00cc9149",
     "model_digest_pin": null,
@@ -875,7 +1388,7 @@
       "stand-up-india.json": "5c678006e9a172928b1880c4b8a422377629bdb47ab389d649e586f9ec09f5f0"
     }
   },
-  "generated_at": "2026-12-23T16:54:31Z",
+  "generated_at": "2026-12-23T18:41:10Z",
   "gold": {
     "annotator": "single synthetic annotator (disclosed; no inter-annotator agreement claimed)",
     "labels_frozen": "2026-12-23",
@@ -897,18 +1410,23 @@
     "decision_ms": {
       "method": "nearest-rank percentile",
       "n": 30,
-      "p50_ms": 5.295,
-      "p95_ms": 10.809
+      "p50_ms": 2.808,
+      "p95_ms": 3.34
     },
-    "extraction_llm_ms": null,
+    "extraction_llm_ms": {
+      "method": "nearest-rank percentile",
+      "n": 30,
+      "p50_ms": 1452.42,
+      "p95_ms": 2013.251
+    },
     "extraction_regex_ms": {
       "method": "nearest-rank percentile",
       "n": 30,
-      "p50_ms": 0.306,
-      "p95_ms": 0.755
+      "p50_ms": 0.292,
+      "p95_ms": 0.77
     },
-    "peak_rss_kib": 73560,
-    "peak_rss_mb": 71.84
+    "peak_rss_kib": 74060,
+    "peak_rss_mb": 72.32
   },
   "limitations": [
     "n=30 synthetic inputs is directional only; confidence intervals are wide (at n=30, 0/30 has a 95% Wilson upper bound of about 11%).",
@@ -922,7 +1440,7 @@
     "Demo excerpts are short (one chunk per page), so retrieval recall@5 is trivially 1.0 here and is not a discriminative retrieval benchmark.",
     "Stale-source evaluation as-of 2027-06-01 is a synthetic future date to exercise the 90-day TTL gate."
   ],
-  "llm_status": "unavailable",
+  "llm_status": "available",
   "policy_citations": {
     "as_of": "2026-12-23",
     "by_rule": {

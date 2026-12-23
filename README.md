@@ -31,12 +31,12 @@ Local-first matters here because applicant notes can contain sensitive informati
 
 ## Demo status (honest snapshot)
 
-- **Working prototype** with a fixed synthetic seed, three UI views, JSON API, tests, and an offline evaluation harness. The committed evaluation was generated in an environment **without Docker and without a reachable Ollama server**. Seed profiles/facts/outcomes are fixed, but generated decision/override IDs, live runtime timestamps, and dependent hashes vary across runs (see [`docs/EVAL.md`](docs/EVAL.md) and [Limitations and non-goals](#limitations-and-non-goals-v01)).
+- **Working prototype** with a fixed synthetic seed, three UI views, JSON API, tests, and an evaluation harness. The committed evaluation was generated locally with **Ollama 0.40.25 + `qwen2.5:1.5b` on GPU** (2026-12-23T18:41:10Z); the Docker Compose image was built and tested separately on 2026-12-24. Seed profiles/facts/outcomes are fixed, but generated decision/override IDs, live runtime timestamps, and dependent hashes vary across runs (see [`docs/EVAL.md`](docs/EVAL.md) and [Limitations and non-goals](#limitations-and-non-goals-v01)).
 - **Policy text is curated synthetic demo material.** `sources/demo/pmegp.txt` and `sources/demo/stand-up-india.txt` are short, clearly labelled curated synthetic excerpts authored for offline testing, not official PDFs or a redistributed government corpus. Their headings, hashes, and rule citation spans are recorded in [`docs/SOURCES.md`](docs/SOURCES.md); the official source URLs are recorded for curator verification only.
-- **LLM evaluation is skipped/unavailable in the committed report.** `eval/report.md` records `LLM status: **unavailable**` (Ollama unreachable in the report-generation environment); E2 LLM normalization and E3 auto-accept LLM rows are explicitly marked `skipped (llm_status=unavailable)`. No LLM numbers were invented. The regex baseline and deterministic oracle results are reported honestly with their limits.
+- **LLM evaluation is now live and modest.** `eval/report.md` records `LLM status: **available**`: E2 LLM normalization achieved **231/287 fields exact (80.5%)** and **22/30 schema-valid jobs (73.3%)** (8 repairs observed; 56 missing fields, 118 extra fields); E3 auto-accept LLM reached exact outcome **19/30 (63.3%)** with **3/30 terminal errors (10.0%, Wilson 95% CI [0.0346, 0.2562])**. The regex baseline was stronger on this small synthetic set. No LLM numbers were invented; results are reported honestly with their limits.
 - **Normalization job lifecycle:** `POST /api/v1/profiles/{id}/extract` performs an Ollama preflight, stores the note with retention metadata, and returns a queued `extract_note` job. The worker entry point is `app.services.jobs.run_job(job_id)` (exercised by tests); v0.1 does **not** automatically schedule queued jobs from the web process. See [Limitations and non-goals](#limitations-and-non-goals-v01).
 - **The 30-input evaluation is directional, not a model-accuracy or legal-validation claim.** It uses synthetic data, a single disclosed annotator, 3 adversarial smoke fixtures, and a regex baseline; see [`docs/EVAL.md`](docs/EVAL.md) and the committed report.
-- **Docker Compose files are present but were not exercised in the development environment** (Docker Engine/Compose were not installed). The Dockerfile pins the base image by digest and copies the app, `web/`, tests, and needed root release assets; `.dockerignore` excludes local secrets/data/caches. The image was **not built or run** in this environment; see [`docs/BUILD_LOCK.md`](docs/BUILD_LOCK.md).
+- **Docker Compose path was exercised.** On 2026-12-24 with Docker Engine 29.10.2 and Compose v5.8.1, `docker compose build` built `polydae-api:local` (image ID `sha256:98676ecccadd33a5783b2f907753e4f057deda77453aca1a72f193ff4845ac42`), `docker compose run --rm api pytest -q` passed **305 tests**, and `docker compose up` served `/review-queue` (200) with `/api/v1/health` reporting `ok` (DB + GPU Ollama). The Compose build uses `network: host` because this host's Docker bridge cannot create veth pairs. See [`docs/BUILD_LOCK.md`](docs/BUILD_LOCK.md).
 - **Demo media is not yet produced.** The screenshots, 12s GIF, and 2-min video mentioned in the original plan are not included in this snapshot; `docs/LINKEDIN.md` is a text-only draft.
 
 ## Architecture
@@ -77,8 +77,8 @@ More detail — module boundaries, data flows, security controls, audit hash con
 ### Prerequisites
 
 - **Python ≥ 3.11** and **`uv`** for the local path. The development environment used CPython 3.14.10 and `uv 0.13.16`; the Docker image uses Python 3.11.
-- **Docker Engine + Compose v2** only for the containerized path. Docker was **not preinstalled** in the development environment. If you install it, note that membership in the `docker` group is effectively root-equivalent.
-- **Host Ollama** reachable at `http://127.0.0.1:11434` with the default model **`qwen2.5:1.5b`** pulled (Apache-2.0) for note normalization. Ollama is optional for deterministic decisions and seed data, and for running the offline evaluation: when it is absent, `/api/v1/health` reports degraded, extraction preflight returns `503 llm_unavailable`, and evaluation marks LLM rows skipped/unavailable rather than fabricating numbers.
+- **Docker Engine + Compose v2** only for the containerized path. Verified with Docker Engine 29.10.2 and Compose v5.8.1; membership in the `docker` group is effectively root-equivalent.
+- **Host Ollama** reachable at `http://127.0.0.1:11434` with the default model **`qwen2.5:1.5b`** pulled (Apache-2.0) for note normalization. Verified with Ollama 0.40.25 (model digest `65ec06548149b04c096a120e4a6da9d4017ea809c91734ea5631e89f96ddc57b`). Ollama is optional for deterministic decisions and seed data: when it is absent, `/api/v1/health` reports degraded, extraction preflight returns `503 llm_unavailable`, and evaluation marks LLM rows skipped/unavailable rather than fabricating numbers.
 - **No hosted LLM API or runtime outbound network** is used. One-time package install, image build, model pull, and the optional curator source fetch need network access.
 - Copy the local environment file: `cp .env.example .env` (gitignored). Keep loopback hosts (`127.0.0.1:8000`, `localhost:8000`) and Ollama on `127.0.0.1:11434`.
 
@@ -120,7 +120,7 @@ make test        # docker compose run --rm api pytest
 make run         # docker compose up --build
 ```
 
-The Compose service uses `network_mode: host` with no `ports:` mapping, binds the app to `127.0.0.1:8000`, mounts `./data:/app/data`, reads `.env`, and runs as `${UID:-1000}:${GID:-1000}`. For an offline proof after the image and model are local, disable external network and start with `docker compose up --no-build`; `ss -ltn` should show only loopback listeners (`127.0.0.1:8000` and host Ollama on `127.0.0.1:11434`). **Docker was not installed in the environment where the committed report was generated, so this container path is defined but was not exercised there.**
+The Compose service uses `network_mode: host` with no `ports:` mapping, builds with `network: host` (needed on hosts where Docker bridge veth creation is unsupported), binds the app to `127.0.0.1:8000`, mounts `./data:/app/data`, reads `.env` while overriding container-absolute data/rules/schemes/templates/static paths, and runs as `${UID:-1000}:${GID:-1000}`. For an offline proof after the image and model are local, disable external network and start with `docker compose up --no-build`; `ss -ltn` should show only loopback listeners (`127.0.0.1:8000` and host Ollama on `127.0.0.1:11434`). **Verified on 2026-12-24: build, in-container `pytest` (305 passed), seed, and `up` smoke all succeeded.**
 
 ### Applying a decision in the UI
 
@@ -150,9 +150,9 @@ HTML routes: `GET /` → `303 /review-queue`; `GET /review-queue`; `GET /cases/{
 
 ## Evaluation snapshot
 
-Copied from the committed [`eval/report.md`](eval/report.md) (generated `2026-12-23T16:54:31Z`); `uv run --no-sync python scripts/check_report.py` reconciles these rows against `eval/report.json`.
+Copied from the committed [`eval/report.md`](eval/report.md) (generated `2026-12-23T18:41:10Z`); `uv run --no-sync python scripts/check_report.py` reconciles these rows against `eval/report.json`.
 
-LLM status: **unavailable**
+LLM status: **available**
 
 Gold set: 20 core synthetic profiles (8 eligible, 6 ineligible including 2 near-threshold, 3 needs_review missing/conflicting/stale, 3 adversarial) + 10 paraphrase notes = 30 inputs. Single annotator (disclosed), synthetic labels only, no real PII, labels frozen 2026-12-23. All thresholds are report-only. n=30 is directional; this is not model accuracy or legal validation.
 
@@ -161,15 +161,15 @@ Gold set: 20 core synthetic profiles (8 eligible, 6 ineligible including 2 near-
 | E1 consistency mismatches | 0 / 30 (0.0%) |
 | E2 regex field exact match | 287 / 287 (100.0%) |
 | E2 regex schema validity | 30 / 30 (100.0%) |
-| E2 LLM field exact match | skipped (llm_status=unavailable) |
-| E2 LLM schema validity | skipped (llm_status=unavailable) |
+| E2 LLM field exact match | 231 / 287 (80.5%) |
+| E2 LLM schema validity | 22 / 30 (73.3%) |
 | E3 oracle-accepted exact outcome | 30 / 30 (100.0%) |
 | E3 oracle-accepted terminal errors | 0 / 30 (0.0%) |
 | E3 auto-accept regex exact outcome | 29 / 30 (96.7%) |
 | E3 auto-accept regex terminal errors | 1 / 30 (3.3%) |
 | E3 auto-accept regex terminal error Wilson 95% CI | [0.0059, 0.1667] (n=30 directional) |
-| E3 auto-accept LLM exact outcome | skipped (llm_status=unavailable) |
-| E3 auto-accept LLM terminal errors | skipped (llm_status=unavailable) |
+| E3 auto-accept LLM exact outcome | 19 / 30 (63.3%) |
+| E3 auto-accept LLM terminal errors | 3 / 30 (10.0%) |
 | Needs-review precision (oracle) | 4 / 4 (100.0%) |
 | Over-abstention (oracle) | 0 / 24 (0.0%) |
 | Needs-review precision (auto-accept regex) | 3 / 3 (100.0%) |
@@ -181,7 +181,7 @@ Gold set: 20 core synthetic profiles (8 eligible, 6 ineligible including 2 near-
 
 Wilson note: observed auto-accept regex terminal errors = 1/30; Wilson 95% CI [0.0059, 0.1667]. At n=30, even 0/30 has a 95% Wilson upper bound of about 11.4%; do not claim zero terminal errors by construction.
 
-**Caveats:** n=30 synthetic inputs is directional only; single annotator; paraphrases are not independent human annotations; at most one quantized local model (`qwen2.5:1.5b`) on one laptop; LLM rows are skipped/unavailable when Ollama/model is absent and are never fabricated; adversarial/prompt-injection fixtures are a small smoke set; policy citations prove verbatim location and hash match against curated demo excerpts plus manual threshold review, not legal correctness; applicant facts have no citations; retrieval recall@5 is trivially 1.0 because demo excerpts fit one chunk per page; not compliance or legal validation. Method details and the coverage matrix are in [`docs/EVAL.md`](docs/EVAL.md).
+**Caveats:** n=30 synthetic inputs is directional only; single annotator; paraphrases are not independent human annotations; at most one quantized local model (`qwen2.5:1.5b`) on one laptop (Ollama 0.40.25, GPU mode, 8 repairs observed); LLM rows are skipped/unavailable when Ollama/model is absent and are never fabricated; adversarial/prompt-injection fixtures are a small smoke set; policy citations prove verbatim location and hash match against curated demo excerpts plus manual threshold review, not legal correctness; applicant facts have no citations; retrieval recall@5 is trivially 1.0 because demo excerpts fit one chunk per page; not compliance or legal validation. Method details and the coverage matrix are in [`docs/EVAL.md`](docs/EVAL.md).
 
 ## Repository layout
 
@@ -223,13 +223,13 @@ wadla/
 - **Not official, legal, financial, or compliance advice; single trusted local user.** polyDae is decision support only; it is **not DPDP compliant**; no government logos or endorsement; no submission to any government portal. There is **no authentication, accounts, or RBAC**, and the host/Ollama/filesystem are trusted. Loopback binding, Host/Origin/CSRF checks, and CSP are defense-in-depth, not multi-user isolation or a security boundary against other local processes/users or root.
 - **Privacy/deletion limitation (not full erasure).** Profile deletion removes notes, facts, jobs, and the queue item and tombstones `synthetic_label` to `[deleted]`. Decisions and overrides are append-only and remain: decisions retain input fact references with `value_hash` (SHA-256 of canonical value; low-entropy values such as booleans, enums, and small integers are guessable), rule outcomes, and citation snapshots; overrides retain their free-text `reason`; audit events and 24-hour idempotency records also remain. Deletion therefore does not erase all applicant-derived data or backups/WAL/host copies; do not use with real PII or as a DPDP-compliant system.
 - **Policy corpus is curated synthetic demo material, not official text.** The two demo excerpts are short and derived from the approved plan scope; rule thresholds and status need source re-verification against official documents before publication. Scheme wording, status, and thresholds can change. State variations, special-category/negative-list nuances, and the SUI “margin 15%” open item are not fully encoded (see [`docs/RULES.md`](docs/RULES.md)).
-- **Small directional evaluation.** n=30, single annotator, synthetic paraphrases, one quantized model on one laptop. The committed report has **LLM status unavailable**, so LLM normalization numbers are skipped; regex baseline and oracle results are not model accuracy. Adversarial/prompt-injection coverage is a 3-class gold smoke set plus 4 injection/security fixtures, not a comprehensive red-team; do not describe the system as injection-proof.
+- **Small directional evaluation with a weak live LLM baseline.** n=30, single annotator, synthetic paraphrases, one quantized model on one laptop. The committed report has **LLM status available**: E2 LLM field exact match 231/287 (80.5%), schema validity 22/30 (73.3%), 8 repairs, 56 missing and 118 extra fields; E3 auto-accept LLM exact outcome 19/30 (63.3%), terminal errors 3/30 (10.0%, Wilson 95% CI [0.0346, 0.2562]). The regex baseline (287/287 fields, 29/30 auto-accept exact) outperformed the live 1.5B model on this synthetic set. Neither result is model accuracy or legal validation; adversarial/prompt-injection coverage is a 3-class gold smoke set plus 4 injection/security fixtures, not a comprehensive red-team; do not describe the system as injection-proof.
 - **Seed determinism is partial.** Seed profiles, facts, demo documents, and outcomes are fixed, but generated decision/override IDs are random, live runtime timestamps come from the local clock, and dependent payload/audit hashes vary; seeded timestamps are fixed by the seed script. Don't claim byte-identical seeded databases or hashes.
 - **Citations are integrity evidence, not legal correctness.** Policy citations prove verbatim location and hash match in the stored curated document version plus manual threshold review; they do not prove legal correctness or official policy status. Applicant facts never have citations and are accepted/rejected by a human or an explicit evaluation policy.
 - **Normalization worker is explicit.** The web process queues `extract_note` jobs after preflight; `run_job` is not auto-scheduled in v0.1. A concurrent active extraction is rejected (`409 conflict`), and `run_job` re-checks profile/job state before inserting facts. The UI has no bulk-accept action and no auto-accept path.
 - **Audit scope.** The hash chain **detects local row edits unless the chain is recomputed; there is no external anchor; it is not tamper-proof against local root.** Timestamps are UTC but come from the local clock and are not trusted time.
 - **Scope cuts:** only PMEGP and SUI decisions; SISFS is archived/closed (read-only at UI/API: no decisions, extraction, or fact writes, `409 scheme_closed`). No DPIIT Recognition (v0.2), CGTMSE, MUDRA, OCR, multi-user auth/RBAC, public hosting, hosted LLM API at runtime, telemetry, fine-tuning, vector DB, FastEmbed, cold second annotation, or PDF JavaScript/actions/embedded files. Screenshots, GIF, and video from the original plan have not been produced yet.
-- **Deployment/tooling gaps and accepted prototype limitations:** Docker Compose/image was not built or exercised in the development environment (Docker not installed), so the updated Dockerfile/.dockerignore are unverified by a real build; Ollama was unreachable when the committed report was generated; Ollama version/model digest pins are optional and were left unset (`null` in the report). There is no hash-pinned `requirements.lock`; direct packages are exact-pinned in both `requirements.txt` and `pyproject.toml`, but transitive dependency versions are resolved at install time and no dependency CVE scan has been run. See [`docs/BUILD_LOCK.md`](docs/BUILD_LOCK.md).
+- **Deployment/tooling gaps and accepted prototype limitations:** The Docker Compose path was verified locally on 2026-12-24 (Docker Engine 29.10.2, Compose v5.8.1, image ID `sha256:98676ecccadd33a5783b2f907753e4f057deda77453aca1a72f193ff4845ac42`; 305 tests passed in-container; `/api/v1/health` reported `ok` with DB + GPU Ollama). The committed evaluation was generated locally with CPython 3.14.10 and live Ollama 0.40.25 + `qwen2.5:1.5b` (digest `65ec06548149b04c096a120e4a6da9d4017ea809c91734ea5631e89f96ddc57b`); Docker image Python is 3.11 and its container test run is separate from the report env. Optional version/digest pin env vars remain unset (`null` in the report). There is no hash-pinned `requirements.lock`; direct packages are exact-pinned in both `requirements.txt` and `pyproject.toml`, transitive dependency versions resolve at install time, and no dependency CVE scan has been run. See [`docs/BUILD_LOCK.md`](docs/BUILD_LOCK.md).
 
 ## License
 

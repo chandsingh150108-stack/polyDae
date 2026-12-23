@@ -1,6 +1,6 @@
 # Build lock and environment pins — polyDae v0.1
 
-This file records the exact versions, base image digest, model pin, verification results, and known environment gaps/limitations for the committed snapshot. Policy/source version **2026-12-23**; committed evaluation report generated **2026-12-23T16:54:31Z**.
+This file records the exact versions, base image digest, model pin, verification results, and known environment gaps/limitations for the committed snapshot. Policy/source version **2026-12-23**; committed evaluation report generated **2026-12-23T18:41:10Z** with live Ollama; Docker Compose verification ran **2026-12-24**.
 
 ## Application/version pins
 
@@ -24,8 +24,8 @@ This file records the exact versions, base image digest, model pin, verification
 | Context | Interpreter / tooling | Notes |
 | --- | --- | --- |
 | Local development / committed report | CPython **3.14.10**, `uv 0.13.16 (8787597ab 2026-12-15 x86_64-unknown-linux-gnu)`, `.venv` | `pyproject.toml` declares `requires-python >=3.11`; dev environment ran 3.14.10. Platform in report: `Linux-7.3.8-arch1-1-x86_64-with-glibc2.44` |
-| Docker image | `python:3.11-slim` (Python 3.11) | Base image pinned by multi-arch OCI index digest in `Dockerfile`; container was not built/run in the dev environment because Docker was not installed |
-| Tests (local) | `pytest 9.2.0` | No network/Ollama required; tests use patched/mocked Ollama |
+| Docker image | `python:3.11-slim` (Python 3.11) | Base image pinned by multi-arch OCI index digest in `Dockerfile`; built and tested with Docker Engine **29.10.2** / Compose **v5.8.1** on 2026-12-24 |
+| Tests (local & container) | `pytest 9.2.0` | No network/Ollama required; tests use patched/mocked Ollama. **305 passed** locally and inside the `api` container |
 
 **Dependency pins** (exact direct pins in both `requirements.txt` and `pyproject.toml`; Docker installs from `requirements.txt`):
 
@@ -50,22 +50,22 @@ This file records the exact versions, base image digest, model pin, verification
 | Digest source | `Dockerfile` comment: multi-arch OCI index digest resolved from Docker Hub on 2026-12-23 |
 | Compose image name | `polydae-api:local` (`docker-compose.yml`; built locally, not a registry-pinned artifact) |
 | Runtime user | `${UID:-1000}:${GID:-1000}` (Dockerfile creates `polydae` user with build args; Compose passes host UID/GID) |
-| Network / volumes | `network_mode: host`, no `ports:`, `./data:/app/data`, `env_file: .env`, command `uvicorn app.main:app --host 127.0.0.1 --port 8000` |
+| Network / volumes | `network_mode: host`, no `ports:`, build `network: host`, `./data:/app/data`, `env_file: .env` plus container-absolute environment overrides for data/DB/rules/schemes/templates/static, command `uvicorn app.main:app --host 127.0.0.1 --port 8000` |
 | Image contents | Dockerfile copies `app/`, `web/` (templates/static), `rules/`, `schemes/`, `scripts/`, `eval/`, `sources/`, `tests/`, plus `LICENSE`, `THIRD_PARTY_NOTICES`, `.env.example`, `.gitignore`, `README.md`, and `docs/`; `.dockerignore` excludes `.git`, `.venv`, `data/`, `.env*` (except `.env.example`), caches, `.agent-workspace`, `.worktrees`, `sources/official/`, and local files |
-| Built image digest | **Not recorded** — Docker Engine/Compose v2 were not installed in the development environment, so `docker compose build`/`docker compose up` were not run. The Dockerfile/.dockerignore changes are therefore unverified by a real image build; record the built image digest and exercise the Compose path before a reproducible release. |
+| Built image digest | **Built locally 2026-12-24** — `polydae-api:local` image ID `sha256:98676ecccadd33a5783b2f907753e4f057deda77453aca1a72f193ff4845ac42`; `docker compose build` succeeded with `network: host`, `docker compose run --rm api pytest -q` passed **305 tests**, seed succeeded, `docker compose up` served `/review-queue` 200 and `/api/v1/health` `ok` (DB + GPU Ollama) |
 
 ## LLM / model pins
 
 | Item | Value / status |
 | --- | --- |
-| Backend | Host **Ollama** at `http://127.0.0.1:11434` (loopback enforced by `app/config.py` and `OllamaClient`); Ollama is **not** installed/reachable in the committed evaluation environment |
-| Default / only v0.1 eval model | `qwen2.5:1.5b` (**Apache License 2.0**); `qwen2.5:3b` is non-default and not evaluated in v0.1 |
-| Ollama version pin | Optional env `WADLA_OLLAMA_VERSION_PIN`; **unset/empty** → report `ollama_version_pin: null`; actual version not recorded (Ollama unreachable) |
-| Model digest pin | Optional env `WADLA_MODEL_DIGEST_PIN`; **unset/empty** → report `model_digest_pin: null`; actual `qwen2.5:1.5b` digest not recorded |
+| Backend | Host **Ollama 0.40.25** at `http://127.0.0.1:11434` (loopback enforced by `app/config.py` and `OllamaClient`); reachable in GPU mode during the committed evaluation and Docker smoke |
+| Default / only v0.1 eval model | `qwen2.5:1.5b` (**Apache License 2.0**, Q4_K_M, 986,061,892 bytes); `qwen2.5:3b` is non-default and not evaluated in v0.1 |
+| Ollama version pin | Optional env `WADLA_OLLAMA_VERSION_PIN`; **unset/empty** → report `ollama_version_pin: null`; verified runtime version **0.40.25** (recorded in report preflight) |
+| Model digest pin | Optional env `WADLA_MODEL_DIGEST_PIN`; **unset/empty** → report `model_digest_pin: null`; verified `qwen2.5:1.5b` digest **`65ec06548149b04c096a120e4a6da9d4017ea809c91734ea5631e89f96ddc57b`** |
 | Request options | `temperature=0`, `seed=0`, `num_ctx=4096`, `keep_alive="10m"`, extract timeout `120 s`, health timeout `1 s`, JSON-schema-constrained `/api/chat`, max 1 repair; prompt-token budget `2500` checked in `run_job` and by the prompt builder |
-| Committed report LLM status | `unavailable` (`reason: ollama_unreachable`, `model_present: false`, `reachable: false`) — E2/E3 LLM rows skipped, not fabricated |
+| Committed report LLM status | `available` (Ollama 0.40.25, `qwen2.5:1.5b`, GPU mode, preflight reachable/model_present true); E2 LLM 231/287 fields exact (80.5%), 22/30 schema-valid (73.3%), 8 repairs; E3 auto-accept LLM 19/30 exact (63.3%), 3/30 terminal errors (10.0%, Wilson 95% CI [0.0346, 0.2562]) |
 
-**Model/version pin gap:** because Ollama was unavailable, neither an Ollama version nor a model content digest is pinned/recorded in the committed report, and the container/LLM path was not exercised. Set `WADLA_OLLAMA_VERSION_PIN` and `WADLA_MODEL_DIGEST_PIN`, then regenerate the report, for a reproducible LLM run.
+**Model/version pin note:** runtime Ollama version and model digest were verified and recorded in the report preflight and this file; the optional pin env vars remain unset (`null` in report). Set `WADLA_OLLAMA_VERSION_PIN=0.40.25` and `WADLA_MODEL_DIGEST_PIN=65ec06548149b04c096a120e4a6da9d4017ea809c91734ea5631e89f96ddc57b` in `.env` if you want them echoed in `/api/v1/health` pins. The Docker image was built and tested separately on 2026-12-24.
 
 ## Runtime limits and defaults (v0.1)
 
@@ -83,22 +83,23 @@ Single trusted local user assumption: no accounts/authentication/RBAC; loopback/
 
 ## Verification commands run in this workspace
 
-Snapshot date: **2026-12-23** (local development environment; no commit created). All results below were observed after the bugfix pass; earlier numbers in an older snapshot are superseded.
+Snapshot date: **2026-12-23 / 2026-12-24** (local Arch environment with Docker Engine 29.10.2, Compose v5.8.1, Ollama 0.40.25; repository pushed). Results below were observed after the verification/exposure fixes; earlier numbers in older snapshots are superseded.
 
 | Command | Result |
 | --- | --- |
-| `uv run --no-sync pytest -q` | **305 passed, 1 warning** (Starlette/httpx `TestClient` deprecation warning). Includes 19 new regression tests in `tests/test_bugfix_regressions.py`. The earlier stale `.env.example` failure is fixed; `test_public_assets.py` passes. (An intermediate snapshot before the new regression tests recorded `286 passed, 1 warning`.) |
-| `uv run --no-sync python scripts/check_report.py` | `schema: OK`, `gold sha256: OK`, `report.md: OK (19 metric rows reconciled)`, `README.md: OK (19 metric rows reconciled)`, `check_report: OK` (exit 0) |
-| `uv run --no-sync python scripts/check_sources.py` | `{"demo_sha256": {...}, "ok": true, "policy_refs": 9, "rules": 9, "schemes": 3, "sources": 2}` (exit 0) |
-| `uv run --no-sync python scripts/check_secrets.py` | `{"findings": 0, "ok": true, "scanned": 103}` (exit 0; count changes as files are added/removed) |
+| `uv run --no-sync pytest -q` | **305 passed, 1 warning** (Starlette/httpx `TestClient` deprecation warning). Includes 19 regression tests in `tests/test_bugfix_regressions.py`; `.env.example` and public assets tests pass. |
+| `uv run --no-sync python eval/run_eval.py --normalizer ollama` | Exit 0; `llm_status: available` (Ollama 0.40.25, qwen2.5:1.5b, GPU); updated `eval/report.json`/`report.md` with live LLM rows: E2 LLM 231/287 fields (80.5%), 22/30 schema valid (73.3%); E3 auto-accept LLM 19/30 exact (63.3%), 3/30 terminal errors (10.0%, CI [0.0346, 0.2562]). Note `eval/run_eval.py` skips fact insertion for closed-scheme fixtures so SISFS gate is exercised correctly. |
+| `uv run --no-sync python scripts/check_report.py` | Exit 0 after README update: `schema: OK`, `gold sha256: OK`, `report.md: OK (19 metric rows reconciled)`, `README.md: OK (19 metric rows reconciled)`, `check_report: OK` |
+| `uv run --no-sync python scripts/check_sources.py` | `{"ok": true, "policy_refs": 9, "rules": 9, "schemes": 3, "sources": 2}` (exit 0) |
+| `uv run --no-sync python scripts/check_secrets.py` | `{"findings": 0, "ok": true, "scanned": 103+}` (exit 0; count changes as files are added/removed) |
 | `uv run --no-sync python scripts/seed.py` (temp data dir, run twice) | `audit_ok: true`, `audit_checked: 39`, 2 demo docs, 3 profiles, 1 `eligible` decision, queue open/in_review/resolved; decision IDs differed between runs (as expected; profiles/facts/outcomes fixed) |
-| Inline relative Markdown link/anchor check over README/docs/plan | 56 links checked, 0 broken (ad hoc script; not a repo test) |
-| `make setup` | Diagnostics `[ok]` for `.venv` (Python 3.14.10), `uv`, `python3`, `data/` (`700`), `scripts/fetch_sources.py`; `[MISS]` for `docker`, `.env`, `ollama` as expected in this dev environment; exit 0 |
-| `docker compose build/up` / image smoke | **Not run** — Docker Engine/Compose v2 were not installed; Dockerfile/.dockerignore copy paths were statically checked against the repo but no image was built |
-| `make eval` / LLM extraction | **Not re-run in this documentation pass**; committed `eval/report.md`/`report.json` from 2026-12-23T16:54:31Z remain authoritative and record `LLM status: unavailable` |
+| `make setup` | Diagnostics `[ok]` for `.venv` (Python 3.14.10), `uv`, `python3`, `data/` (`700`), `scripts/fetch_sources.py`; now Docker/Ollama accepted where installed; `[MISS]` only for `.env` if absent; exit 0 |
+| `docker compose build` | Exit 0 (with build `network: host`; built `polydae-api:local` image ID `sha256:98676ecccadd33a5783b2f907753e4f057deda77453aca1a72f193ff4845ac42`) |
+| `docker compose run --rm api pytest -q` | Exit 0 — **305 passed, 1 warning** inside Python 3.11 container |
+| `docker compose run --rm api python scripts/seed.py` + `docker compose up -d --no-build` smoke | Seed exit 0; `GET /review-queue` 200 (`polyDae` present); `GET /api/v1/health` 200 `status":"ok"` with DB ok and Host Ollama ok (GPU); `docker compose down` clean |
 
 > Note: `scripts/check_secrets.py` scans tracked/untracked non-ignored text files; the count includes documentation and test files in the snapshot and can change as files are added. Re-run it after any edit and before publishing.
 
-**Refresh checklist:** update `requirements.txt` and `pyproject.toml` together (they must stay in sync); for production, generate/verify a hash-pinned lockfile and run a dependency/CVE scan; build the image and record its digest; record Ollama version + model digest and set the two pin env vars; run `make seed`, `make eval`, `make test`, `scripts/check_report.py`, `scripts/check_sources.py`, `scripts/check_secrets.py`, and update this file plus the README evaluation table if numbers change.
+**Refresh checklist:** update `requirements.txt` and `pyproject.toml` together (they must stay in sync); for production, generate/verify a hash-pinned lockfile and run a dependency/CVE scan; rebuild the image after code changes and record its new image ID; keep Ollama version + model digest recorded when the runtime changes; run `make seed`, `make eval` (with live Ollama for LLM rows), `make test`, `scripts/check_report.py`, `scripts/check_sources.py`, `scripts/check_secrets.py`, and update this file plus the README evaluation table if numbers change.
 
 Related docs: [`docs/EVAL.md`](EVAL.md), [`docs/SOURCES.md`](SOURCES.md), [`docs/ARCHITECTURE.md`](ARCHITECTURE.md), [`README.md`](../README.md).

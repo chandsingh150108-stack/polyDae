@@ -1,8 +1,8 @@
 # polyDae evaluation report
 
-Generated: 2026-12-23T16:54:31Z
+Generated: 2026-12-23T18:41:10Z
 
-LLM status: **unavailable**
+LLM status: **available**
 
 Gold set: 20 core synthetic profiles (8 eligible, 6 ineligible including 2 near-threshold, 3 needs_review missing/conflicting/stale, 3 adversarial) + 10 paraphrase notes = 30 inputs. Single annotator (disclosed), synthetic labels only, no real PII, labels frozen 2026-12-23. All thresholds are report-only. n=30 is directional; this is not model accuracy or legal validation.
 
@@ -15,15 +15,15 @@ Gold SHA-256: `0aaa7989c3a6447b29dd5a1f8683ec78a19edd4bb2e518d67f8ce087171a2bef`
 | E1 consistency mismatches | 0 / 30 (0.0%) |
 | E2 regex field exact match | 287 / 287 (100.0%) |
 | E2 regex schema validity | 30 / 30 (100.0%) |
-| E2 LLM field exact match | skipped (llm_status=unavailable) |
-| E2 LLM schema validity | skipped (llm_status=unavailable) |
+| E2 LLM field exact match | 231 / 287 (80.5%) |
+| E2 LLM schema validity | 22 / 30 (73.3%) |
 | E3 oracle-accepted exact outcome | 30 / 30 (100.0%) |
 | E3 oracle-accepted terminal errors | 0 / 30 (0.0%) |
 | E3 auto-accept regex exact outcome | 29 / 30 (96.7%) |
 | E3 auto-accept regex terminal errors | 1 / 30 (3.3%) |
 | E3 auto-accept regex terminal error Wilson 95% CI | [0.0059, 0.1667] (n=30 directional) |
-| E3 auto-accept LLM exact outcome | skipped (llm_status=unavailable) |
-| E3 auto-accept LLM terminal errors | skipped (llm_status=unavailable) |
+| E3 auto-accept LLM exact outcome | 19 / 30 (63.3%) |
+| E3 auto-accept LLM terminal errors | 3 / 30 (10.0%) |
 | Needs-review precision (oracle) | 4 / 4 (100.0%) |
 | Over-abstention (oracle) | 0 / 24 (0.0%) |
 | Needs-review precision (auto-accept regex) | 3 / 3 (100.0%) |
@@ -45,14 +45,16 @@ Wilson note: observed auto-accept regex terminal errors = 1/30; Wilson 95% CI [0
 
 Regex baseline: 287 / 287 required fields exact (100.0%); schema-valid jobs 30 / 30; missing fields 0; extra fields 1; wrong-value fields 0.
 
-LLM normalization: skipped/unavailable (llm_status=unavailable); no LLM numbers are reported.
+LLM normalization: completed with local Ollama.
+
+LLM: 231 / 287 fields exact; schema-valid jobs 22 / 30; repairs observed 8; chat calls 38; missing 56; extra 118; wrong-value 0.
 
 ## E3 end-to-end decisions
 
 - Oracle-accepted: exact outcome 30/30 (100.0%); terminal errors 0/30; gates matched 2/2.
 - Auto-accept regex: exact outcome 29/30 (96.7%); terminal errors 1/30 (Wilson 95% CI [0.0059, 0.1667]); gates matched 2/2.
 - Auto-accept regex terminal error IDs: `G16`
-- Auto-accept LLM: skipped/unavailable (llm_status=unavailable).
+- Auto-accept LLM: exact outcome 19/30; terminal errors 3/30 (Wilson 95% CI [0.0346, 0.2562]).
 
 ## Policy citations and retrieval
 
@@ -103,12 +105,13 @@ Adversarial classes: adversarial_threshold_typo -> G18; adversarial_closed_schem
 
 ## Latency and environment
 
-- Regex extraction latency: p50=0.306 ms, p95=0.755 ms (n=30, nearest-rank percentile).
-- Decision latency (oracle): p50=5.295 ms, p95=10.809 ms (n=30).
-- Peak RSS: 73560 KiB (~71.84 MiB).
+- Regex extraction latency: p50=0.292 ms, p95=0.77 ms (n=30, nearest-rank percentile).
+- LLM extraction latency: p50=1452.42 ms, p95=2013.251 ms (n=30).
+- Decision latency (oracle): p50=2.808 ms, p95=3.34 ms (n=30).
+- Peak RSS: 74060 KiB (~72.32 MiB).
 
 - Python 3.14.10 (CPython); platform Linux-7.3.8-arch1-1-x86_64-with-glibc2.44; packages {'fastapi': '0.168.4', 'pydantic': '2.14.4', 'httpx': '0.29.0', 'pypdf': '7.4.2', 'pytest': '9.2.0'}.
-- Ollama preflight: `{"mode": "unknown", "model": "qwen2.5:1.5b", "model_present": false, "ollama_version": null, "reachable": false, "reason": "ollama_unreachable", "requested_mode": "auto"}`; model qwen2.5:1.5b.
+- Ollama preflight: `{"mode": "gpu", "model": "qwen2.5:1.5b", "model_present": true, "ollama_version": "0.40.25", "reachable": true, "reason": null, "requested_mode": "ollama"}`; model qwen2.5:1.5b.
 
 ## Limitations
 

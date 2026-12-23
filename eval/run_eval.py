@@ -723,11 +723,16 @@ def _make_profile_and_facts(
     )
     for field_path in sorted(facts):
         current = service.list_facts(profile.profile_id)
-        service.add_manual_fact(
-            profile.profile_id,
-            ManualFactCreate(field_path=field_path, value=facts[field_path]),
-            if_match=facts_etag(current),
-        )
+        try:
+            service.add_manual_fact(
+                profile.profile_id,
+                ManualFactCreate(field_path=field_path, value=facts[field_path]),
+                if_match=facts_etag(current),
+            )
+        except SchemeClosed:
+            # Closed/archived schemes are read-only at the API layer; skip facts
+            # so the decision call can exercise the expected scheme_closed gate.
+            break
     return profile.profile_id
 
 

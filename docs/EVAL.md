@@ -1,9 +1,9 @@
 # Evaluation — polyDae v0.1
 
-The committed evaluation artifacts are [`eval/report.md`](../eval/report.md) and [`eval/report.json`](../eval/report.json), generated **2026-12-23T16:54:31Z** by `eval/run_eval.py`. The harness is offline-first: it uses a temporary directory, never mutates `./data`, and **never invents LLM numbers** — if Ollama is unreachable or the model is missing, LLM sections are explicitly marked skipped/unavailable. The committed report records:
+The committed evaluation artifacts are [`eval/report.md`](../eval/report.md) and [`eval/report.json`](../eval/report.json), generated **2026-12-23T18:41:10Z** by `eval/run_eval.py`. The harness is offline-first: it uses a temporary directory, never mutates `./data`, and **never invents LLM numbers** — if Ollama is unreachable or the model is missing, LLM sections are explicitly marked skipped/unavailable. This report was generated with live local Ollama:
 
 ```text
-LLM status: unavailable   (reason: ollama_unreachable; model qwen2.5:1.5b was not available)
+LLM status: available   (Ollama 0.40.25, qwen2.5:1.5b, GPU mode)
 ```
 
 All empirical thresholds are **report-only**. The deterministic build gates are schema validation, rule truth tables/invariants, citation hash/coverage checks, and security tests.
@@ -32,7 +32,7 @@ Gold SHA-256: `0aaa7989c3a6447b29dd5a1f8683ec78a19edd4bb2e518d67f8ce087171a2bef`
 - **Method:** normalize the 30 synthetic applicant notes into canonical facts. Required fields matched exactly are divided by gold required fields (normalized units); schema validity is strict-valid payloads / jobs. Missing fields and extra fields are reported separately. A deterministic **regex baseline** is always run; the local LLM (`qwen2.5:1.5b`, schema-constrained, temperature 0, max 1 repair) runs only when Ollama is reachable with the model present.
 - **Observed (committed report):**
   - **Regex baseline:** **287 / 287 required fields exact (100.0%)**; **30 / 30 schema-valid jobs (100.0%)**; missing fields `0`; extra fields `1` (G16 extra `project_type`); wrong-value fields `0`.
-  - **LLM normalization:** `skipped (llm_status=unavailable)` — **no LLM numbers are reported or inferred**.
+  - **LLM normalization (live local Ollama `qwen2.5:1.5b`, GPU mode):** **231 / 287 required fields exact (80.5%)**; **22 / 30 schema-valid jobs (73.3%)**; repairs observed `8`; `38` chat calls; missing fields `56`; extra fields `118`; wrong-value fields `0`.
 
 ### E3 — end-to-end decisions
 
@@ -42,7 +42,7 @@ Gold SHA-256: `0aaa7989c3a6447b29dd5a1f8683ec78a19edd4bb2e518d67f8ce087171a2bef`
 - **Observed (committed report):**
   - **Oracle-accepted:** exact outcome **30 / 30 (100.0%)**; terminal errors **0 / 30 (0.0%)**; gates matched **2 / 2**; needs-review precision **4 / 4 (100.0%)**; over-abstention **0 / 24 (0.0%)**; paraphrase agreement **10 / 10**.
   - **Auto-accept regex:** exact outcome **29 / 30 (96.7%)**; terminal errors **1 / 30 (3.3%)**, Wilson 95% CI **[0.0059, 0.1667]** (n=30 directional), terminal error ID `G16`; gates matched **2 / 2**; needs-review precision **3 / 3 (100.0%)**; over-abstention **0 / 24 (0.0%)**; paraphrase agreement **10 / 10**.
-  - **Auto-accept LLM:** `skipped (llm_status=unavailable)`.
+  - **Auto-accept LLM:** exact outcome **19 / 30 (63.3%)**; terminal errors **3 / 30 (10.0%)**, Wilson 95% CI **[0.0346, 0.2562]**.
 - **Wilson caveat:** observed auto-accept regex terminal errors = 1/30. At n=30, even **0/30** has a 95% Wilson upper bound of about **11.4%**. Do not claim zero terminal errors by construction or a zero-error guarantee.
 
 ## Key metrics (from `eval/report.md`)
@@ -52,15 +52,15 @@ Gold SHA-256: `0aaa7989c3a6447b29dd5a1f8683ec78a19edd4bb2e518d67f8ce087171a2bef`
 | E1 consistency mismatches | 0 / 30 (0.0%) |
 | E2 regex field exact match | 287 / 287 (100.0%) |
 | E2 regex schema validity | 30 / 30 (100.0%) |
-| E2 LLM field exact match | skipped (llm_status=unavailable) |
-| E2 LLM schema validity | skipped (llm_status=unavailable) |
+| E2 LLM field exact match | 231 / 287 (80.5%) |
+| E2 LLM schema validity | 22 / 30 (73.3%) |
 | E3 oracle-accepted exact outcome | 30 / 30 (100.0%) |
 | E3 oracle-accepted terminal errors | 0 / 30 (0.0%) |
 | E3 auto-accept regex exact outcome | 29 / 30 (96.7%) |
 | E3 auto-accept regex terminal errors | 1 / 30 (3.3%) |
 | E3 auto-accept regex terminal error Wilson 95% CI | [0.0059, 0.1667] (n=30 directional) |
-| E3 auto-accept LLM exact outcome | skipped (llm_status=unavailable) |
-| E3 auto-accept LLM terminal errors | skipped (llm_status=unavailable) |
+| E3 auto-accept LLM exact outcome | 19 / 30 (63.3%) |
+| E3 auto-accept LLM terminal errors | 3 / 30 (10.0%) |
 | Needs-review precision (oracle) | 4 / 4 (100.0%) |
 | Over-abstention (oracle) | 0 / 24 (0.0%) |
 | Needs-review precision (auto-accept regex) | 3 / 3 (100.0%) |
@@ -79,22 +79,23 @@ Gold SHA-256: `0aaa7989c3a6447b29dd5a1f8683ec78a19edd4bb2e518d67f8ce087171a2bef`
 
 ## Latency and environment (committed report)
 
-- Regex extraction latency: p50 **0.306 ms**, p95 **0.755 ms** (n=30, nearest-rank percentile).
-- Decision latency (oracle): p50 **5.295 ms**, p95 **10.809 ms** (n=30).
-- Peak RSS: **73,560 KiB (~71.84 MiB)**.
+- Regex extraction latency: p50 **0.292 ms**, p95 **0.77 ms** (n=30, nearest-rank percentile).
+- LLM extraction latency: p50 **1452.42 ms**, p95 **2013.251 ms** (n=30).
+- Decision latency (oracle): p50 **2.808 ms**, p95 **3.34 ms** (n=30).
+- Peak RSS: **74,060 KiB (~72.32 MiB)**.
 - Environment: Python **3.14.10** (CPython), platform `Linux-7.3.8-arch1-1-x86_64-with-glibc2.44`; packages `fastapi 0.168.4`, `pydantic 2.14.4`, `httpx 0.29.0`, `pypdf 7.4.2`, `pytest 9.2.0` (plus pinned dependencies in `requirements.txt`).
-- Ollama preflight: `{"mode": "unknown", "model": "qwen2.5:1.5b", "model_present": false, "ollama_version": null, "reachable": false, "reason": "ollama_unreachable", "requested_mode": "auto"}`; requested model `qwen2.5:1.5b`.
+- Ollama preflight: `{"mode": "gpu", "model": "qwen2.5:1.5b", "model_present": true, "ollama_version": "0.40.25", "reachable": true, "reason": null, "requested_mode": "ollama"}`; model `qwen2.5:1.5b`, digest `65ec06548149b04c096a120e4a6da9d4017ea809c91734ea5631e89f96ddc57b`.
 
 ## Limitations
 
 - **n=30 synthetic inputs is directional only**; confidence intervals are wide (at n=30, 0/30 has a 95% Wilson upper bound of about 11%).
 - **Single synthetic annotator**; no inter-annotator agreement is claimed. Synthetic paraphrases were authored alongside the gold set; they are not independent human annotations.
-- **LLM results are skipped/unavailable in the committed report** because Ollama/the model was absent in the generation environment; they are never fabricated. At most one quantized local model (`qwen2.5:1.5b`) on one laptop is targeted.
+- **Live LLM results are modest and directional:** one quantized local model (`qwen2.5:1.5b`, Ollama 0.40.25, GPU mode) on one laptop; E2 field exact match 231/287 (80.5%), schema validity 22/30 (73.3%), 8 repairs, 56 missing and 118 extra fields; E3 auto-accept terminal errors 3/30 (10.0%, Wilson 95% CI [0.0346, 0.2562]). The regex baseline was stronger on this small synthetic set. LLM rows are skipped/unavailable when Ollama/model is absent and are never fabricated.
 - **Adversarial/prompt-injection fixtures are a small smoke set** (3 adversarial classes in gold; plus 4 injection/security fixtures in `tests/test_injection_fixtures.py`), not a comprehensive red-team evaluation. Do not claim injection-proof behavior.
 - **Citations are integrity evidence, not legal correctness.** Policy citations prove verbatim location and hash match against curated demo excerpts plus manual threshold review; they do not prove legal correctness or official policy status. Applicant facts have no citations and are accepted/rejected by a human or by the explicit evaluation acceptance policy.
 - **Not compliance or legal validation**; scheme wording, status, and thresholds can change. The stale-source evaluation as-of `2027-06-01` is a synthetic future date used to exercise the 90-day TTL gate.
 - **Retrieval benchmark is trivial** on the short demo excerpts (one chunk per page); recall@5 = 1.0 should not be generalized.
-- **Evaluation environment ≠ Docker image:** the committed report was generated with local CPython 3.14.10, while the Dockerfile uses Python 3.11; Docker was not installed in the generation environment. Ollama was unreachable, so LLM rows are skipped/unavailable (never fabricated). See [`docs/BUILD_LOCK.md`](BUILD_LOCK.md).
+- **Evaluation environment ≠ Docker image:** the committed report was generated with local CPython 3.14.10 and live Ollama 0.40.25 + `qwen2.5:1.5b` (GPU mode), while the Dockerfile uses Python 3.11. The Docker Compose image was built and its 305-test suite ran separately on 2026-12-24; see [`docs/BUILD_LOCK.md`](BUILD_LOCK.md).
 - **Not a security/auth evaluation:** the harness and app assume a single trusted local user with no authentication/RBAC; loopback binding, Host/Origin/CSRF checks, and CSP are defense-in-depth controls, not multi-user isolation, and the local host, filesystem, SQLite DB, and host Ollama are trusted. See [`README.md`](../README.md) and [`docs/ARCHITECTURE.md`](ARCHITECTURE.md).
 
 ## Reproducing and reconciling
@@ -105,7 +106,7 @@ uv run --no-sync python scripts/check_report.py   # validates report schema/gold
 uv run --no-sync pytest -q                 # test suite (offline; mocked/patched Ollama paths)
 ```
 
-With Docker Compose available, `make eval` and `make test` run inside the `api` container via `docker compose run --rm api ...`; otherwise they use local `.venv` via `uv run --no-sync`. Re-running `make eval` with Ollama reachable + `qwen2.5:1.5b` present will populate the LLM E2/E3 rows; any changed numbers require regenerating the report and updating the README table so `check_report.py` passes. Re-running without Ollama will keep LLM rows skipped/unavailable.
+With Docker Compose available, `make eval` and `make test` run inside the `api` container via `docker compose run --rm api ...`; otherwise they use local `.venv` via `uv run --no-sync`. The committed report was generated locally with Ollama reachable + `qwen2.5:1.5b` present, populating the LLM E2/E3 rows; any changed numbers require regenerating the report and updating the README table so `check_report.py` passes. Re-running without Ollama will keep LLM rows skipped/unavailable. Note `eval/run_eval.py` now skips fact insertion for closed-scheme gold fixtures so the `scheme_closed` gate is exercised correctly after SISFS fact writes were made read-only.
 
 `check_report.py` (stdlib only) validates `eval/report.json` against `eval/report.schema.json`, verifies the gold file SHA-256, reconciles all metric rows in `report.md`, and reconciles any metric rows present in `README.md` (`n / d` counts and percentages; skipped rows must contain `skipped`). The committed README copies the full table; the command currently exits 0.
 

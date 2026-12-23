@@ -1,0 +1,104 @@
+# Build lock and environment pins — polyDae v0.1
+
+This file records the exact versions, base image digest, model pin, verification results, and known environment gaps/limitations for the committed snapshot. Policy/source version **2026-12-23**; committed evaluation report generated **2026-12-23T16:54:31Z**.
+
+## Application/version pins
+
+| Item | Value | Source |
+| --- | --- | --- |
+| Project | `polydae` **0.1.0** | `pyproject.toml`, `app/main.py` |
+| Engine version | `0.1` | `app/domain/models.py` / health pins |
+| Rule set version | `2026.12.1` (all 9 rules) | `rules/**/*.json`, `eval/report.json` |
+| Disclaimer version | `2026-12-23` | `app/domain/models.py` |
+| Gold labels frozen | `2026-12-23` | `eval/gold/gold.json` |
+| Gold SHA-256 | `0aaa7989c3a6447b29dd5a1f8683ec78a19edd4bb2e518d67f8ce087171a2bef` | `eval/report.json` |
+| Manifest SHA-256 | `28dc281cb1b6b5e4897eb33d767075a4ad5106886978edd790e71dfb00cc9149` | `eval/report.json` |
+| Model/prompt generation seed | `0` | `eval/report.json` |
+| Prompt SHA-256 | `d257063caa247c1a19c20d5692934c89d920bd0ce7acc9fbca0c5edd5a1671c9` | `eval/report.json` |
+| JSON schema SHA-256 | `12a5ba538adf79e53de32d5a71213e3b3af55bcaa9f2ce2aa875afa3073a9cc1` | `eval/report.json` |
+
+> **Seed determinism:** `make seed` fixes synthetic profiles/facts/outcomes and seeded timestamps, but generated decision/override IDs are random (`secrets.token_hex`) and dependent payload/audit hashes vary between runs; live/API timestamps use the local UTC clock. The evaluation seed `0` is the model/prompt generation seed. See [`docs/EVAL.md`](EVAL.md#reproducing-and-reconciling).
+
+## Python environment
+
+| Context | Interpreter / tooling | Notes |
+| --- | --- | --- |
+| Local development / committed report | CPython **3.14.10**, `uv 0.13.16 (8787597ab 2026-12-15 x86_64-unknown-linux-gnu)`, `.venv` | `pyproject.toml` declares `requires-python >=3.11`; dev environment ran 3.14.10. Platform in report: `Linux-7.3.8-arch1-1-x86_64-with-glibc2.44` |
+| Docker image | `python:3.11-slim` (Python 3.11) | Base image pinned by multi-arch OCI index digest in `Dockerfile`; container was not built/run in the dev environment because Docker was not installed |
+| Tests (local) | `pytest 9.2.0` | No network/Ollama required; tests use patched/mocked Ollama |
+
+**Dependency pins** (exact direct pins in both `requirements.txt` and `pyproject.toml`; Docker installs from `requirements.txt`):
+
+| Package | Pin | License (THIRD_PARTY_NOTICES) |
+| --- | --- | --- |
+| `fastapi` | `0.168.4` | MIT |
+| `uvicorn[standard]` | `0.58.0` | BSD-3-Clause (extra packages have their own licenses) |
+| `pydantic` | `2.14.4` | MIT |
+| `jinja2` | `3.1.6` | BSD-3-Clause |
+| `python-multipart` | `0.0.37` | Apache-2.0 |
+| `httpx` | `0.29.0` | BSD-3-Clause |
+| `pypdf` | `7.4.2` | BSD-3-Clause |
+| `pytest` | `9.2.0` | MIT |
+
+**Dependency lockfile status (accepted prototype limitation):** there is **no** `requirements.lock` or hash-pinned transitive lockfile in this repository. Direct dependencies are exact-pinned in `requirements.txt` and `pyproject.toml`, but transitive dependency versions are resolved by pip/uv at install/build time (the committed report records installed versions for `fastapi 0.168.4`, `pydantic 2.14.4`, `httpx 0.29.0`, `pypdf 7.4.2`, `pytest 9.2.0`). Transitive pins are not locked and **no dependency/CVE vulnerability scan has been run**. This is accepted as a v0.1 prototype limitation rather than an unresolved release blocker; for production use, generate a hash-pinned lockfile and run dependency/CVE scanning first.
+
+## Container image pin
+
+| Item | Value |
+| --- | --- |
+| Base image | `python:3.11-slim@sha256:d53230baf257e695b3d3096b8bfe47bb24ebde171eb74b9d3c5164cf017849cf` |
+| Digest source | `Dockerfile` comment: multi-arch OCI index digest resolved from Docker Hub on 2026-12-23 |
+| Compose image name | `polydae-api:local` (`docker-compose.yml`; built locally, not a registry-pinned artifact) |
+| Runtime user | `${UID:-1000}:${GID:-1000}` (Dockerfile creates `polydae` user with build args; Compose passes host UID/GID) |
+| Network / volumes | `network_mode: host`, no `ports:`, `./data:/app/data`, `env_file: .env`, command `uvicorn app.main:app --host 127.0.0.1 --port 8000` |
+| Image contents | Dockerfile copies `app/`, `web/` (templates/static), `rules/`, `schemes/`, `scripts/`, `eval/`, `sources/`, `tests/`, plus `LICENSE`, `THIRD_PARTY_NOTICES`, `.env.example`, `.gitignore`, `README.md`, and `docs/`; `.dockerignore` excludes `.git`, `.venv`, `data/`, `.env*` (except `.env.example`), caches, `.agent-workspace`, `.worktrees`, `sources/official/`, and local files |
+| Built image digest | **Not recorded** — Docker Engine/Compose v2 were not installed in the development environment, so `docker compose build`/`docker compose up` were not run. The Dockerfile/.dockerignore changes are therefore unverified by a real image build; record the built image digest and exercise the Compose path before a reproducible release. |
+
+## LLM / model pins
+
+| Item | Value / status |
+| --- | --- |
+| Backend | Host **Ollama** at `http://127.0.0.1:11434` (loopback enforced by `app/config.py` and `OllamaClient`); Ollama is **not** installed/reachable in the committed evaluation environment |
+| Default / only v0.1 eval model | `qwen2.5:1.5b` (**Apache License 2.0**); `qwen2.5:3b` is non-default and not evaluated in v0.1 |
+| Ollama version pin | Optional env `WADLA_OLLAMA_VERSION_PIN`; **unset/empty** → report `ollama_version_pin: null`; actual version not recorded (Ollama unreachable) |
+| Model digest pin | Optional env `WADLA_MODEL_DIGEST_PIN`; **unset/empty** → report `model_digest_pin: null`; actual `qwen2.5:1.5b` digest not recorded |
+| Request options | `temperature=0`, `seed=0`, `num_ctx=4096`, `keep_alive="10m"`, extract timeout `120 s`, health timeout `1 s`, JSON-schema-constrained `/api/chat`, max 1 repair; prompt-token budget `2500` checked in `run_job` and by the prompt builder |
+| Committed report LLM status | `unavailable` (`reason: ollama_unreachable`, `model_present: false`, `reachable: false`) — E2/E3 LLM rows skipped, not fabricated |
+
+**Model/version pin gap:** because Ollama was unavailable, neither an Ollama version nor a model content digest is pinned/recorded in the committed report, and the container/LLM path was not exercised. Set `WADLA_OLLAMA_VERSION_PIN` and `WADLA_MODEL_DIGEST_PIN`, then regenerate the report, for a reproducible LLM run.
+
+## Runtime limits and defaults (v0.1)
+
+Single trusted local user assumption: no accounts/authentication/RBAC; loopback/Host/Origin/CSRF checks are defense-in-depth, not multi-user isolation (see [`README.md`](../README.md) and [`docs/ARCHITECTURE.md`](ARCHITECTURE.md)).
+
+| Setting | Default |
+| --- | --- |
+| Bind address / allowed hosts | `127.0.0.1:8000` / `127.0.0.1:8000,localhost:8000` |
+| `WADLA_DATA_DIR` / `WADLA_DB_PATH` | `./data` (`0700`) / `./data/wadla.sqlite3` (`0600`) |
+| Source TTL / note retention | `90` days / `30` days |
+| Upload cap / early body cap / PDF pages / extracted chars / parse timeout | `20 MiB (20,971,520 bytes)` / `max_upload_bytes + 1 MiB` (`413 upload_too_large`) / `200` pages / `1,000,000` chars / `30 s` |
+| Note cap / prompt token budget (whitespace estimate) | `4000` chars / `2500` tokens |
+| Idempotency TTL | 24 hours (scoped to endpoint + profile/decision + key) |
+| Health timeouts | DB `0.5 s`, Ollama `1.0 s` |
+
+## Verification commands run in this workspace
+
+Snapshot date: **2026-12-23** (local development environment; no commit created). All results below were observed after the bugfix pass; earlier numbers in an older snapshot are superseded.
+
+| Command | Result |
+| --- | --- |
+| `uv run --no-sync pytest -q` | **305 passed, 1 warning** (Starlette/httpx `TestClient` deprecation warning). Includes 19 new regression tests in `tests/test_bugfix_regressions.py`. The earlier stale `.env.example` failure is fixed; `test_public_assets.py` passes. (An intermediate snapshot before the new regression tests recorded `286 passed, 1 warning`.) |
+| `uv run --no-sync python scripts/check_report.py` | `schema: OK`, `gold sha256: OK`, `report.md: OK (19 metric rows reconciled)`, `README.md: OK (19 metric rows reconciled)`, `check_report: OK` (exit 0) |
+| `uv run --no-sync python scripts/check_sources.py` | `{"demo_sha256": {...}, "ok": true, "policy_refs": 9, "rules": 9, "schemes": 3, "sources": 2}` (exit 0) |
+| `uv run --no-sync python scripts/check_secrets.py` | `{"findings": 0, "ok": true, "scanned": 103}` (exit 0; count changes as files are added/removed) |
+| `uv run --no-sync python scripts/seed.py` (temp data dir, run twice) | `audit_ok: true`, `audit_checked: 39`, 2 demo docs, 3 profiles, 1 `eligible` decision, queue open/in_review/resolved; decision IDs differed between runs (as expected; profiles/facts/outcomes fixed) |
+| Inline relative Markdown link/anchor check over README/docs/plan | 56 links checked, 0 broken (ad hoc script; not a repo test) |
+| `make setup` | Diagnostics `[ok]` for `.venv` (Python 3.14.10), `uv`, `python3`, `data/` (`700`), `scripts/fetch_sources.py`; `[MISS]` for `docker`, `.env`, `ollama` as expected in this dev environment; exit 0 |
+| `docker compose build/up` / image smoke | **Not run** — Docker Engine/Compose v2 were not installed; Dockerfile/.dockerignore copy paths were statically checked against the repo but no image was built |
+| `make eval` / LLM extraction | **Not re-run in this documentation pass**; committed `eval/report.md`/`report.json` from 2026-12-23T16:54:31Z remain authoritative and record `LLM status: unavailable` |
+
+> Note: `scripts/check_secrets.py` scans tracked/untracked non-ignored text files; the count includes documentation and test files in the snapshot and can change as files are added. Re-run it after any edit and before publishing.
+
+**Refresh checklist:** update `requirements.txt` and `pyproject.toml` together (they must stay in sync); for production, generate/verify a hash-pinned lockfile and run a dependency/CVE scan; build the image and record its digest; record Ollama version + model digest and set the two pin env vars; run `make seed`, `make eval`, `make test`, `scripts/check_report.py`, `scripts/check_sources.py`, `scripts/check_secrets.py`, and update this file plus the README evaluation table if numbers change.
+
+Related docs: [`docs/EVAL.md`](EVAL.md), [`docs/SOURCES.md`](SOURCES.md), [`docs/ARCHITECTURE.md`](ARCHITECTURE.md), [`README.md`](../README.md).

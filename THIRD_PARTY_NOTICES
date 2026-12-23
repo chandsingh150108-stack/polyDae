@@ -1,0 +1,64 @@
+Third-Party Notices
+===================
+
+polyDae depends on the following third-party Python packages. The versions
+below are the exact pins in requirements.txt. This file summarizes licenses;
+the authoritative license text ships with each installed distribution (for
+example, in its `.dist-info` metadata or source distribution).
+
+Direct dependencies
+-------------------
+
+- FastAPI (fastapi==0.168.4) — MIT License
+  Copyright (c) 2018 Sebastián Ramírez and contributors
+  https://github.com/fastapi/fastapi
+
+- Pydantic (pydantic==2.14.4, including pydantic-core) — MIT License
+  Copyright (c) 2017 Samuel Colvin and contributors
+  https://github.com/pydantic/pydantic
+
+- Jinja2 (jinja2==3.1.6) — BSD 3-Clause License
+  Copyright (c) 2007 Pallets
+  https://github.com/pallets/jinja
+
+- Uvicorn (uvicorn[standard]==0.58.0) — BSD 3-Clause License
+  Copyright (c) 2017-present Tom Christie, Encode OSS Ltd. and contributors
+  https://github.com/encode/uvicorn
+  The `standard` extra pulls optional packages (for example uvloop, httptools,
+  watchfiles, websockets, python-dotenv, and PyYAML) under their own licenses;
+  consult their installed metadata.
+
+- python-multipart (python-multipart==0.0.37) — Apache License 2.0
+  Copyright (c) Andrew Dunham and contributors
+  https://github.com/Kludex/python-multipart
+
+- HTTPX (httpx==0.29.0) — BSD 3-Clause License
+  Copyright (c) 2019 Encode OSS Ltd.
+  https://github.com/encode/httpx
+
+- pypdf (pypdf==7.4.2) — BSD 3-Clause License
+  Copyright (c) 2006-2008 pyPDF2 contributors; pypdf contributors
+  https://github.com/py-pdf/pypdf
+
+- pytest (pytest==9.2.0) — MIT License
+  Copyright (c) 2004 Holger Krekel and pytest contributors
+  https://github.com/pytest-dev/pytest
+
+Transitive dependencies
+-----------------------
+
+The packages above install transitive dependencies (for example Starlette,
+AnyIO, h11, typing-extensions, click, MarkupSafe, python-dotenv, PyYAML, and
+uvloop). Each is distributed under its own license; review the installed
+package metadata for the exact terms. No third-party code is vendored in this
+repository unless explicitly noted in the file where it appears.
+
+External services and models
+----------------------------
+
+Ollama and the default `qwen2.5:1.5b` model are external prerequisites and are
+not redistributed in this repository. qwen2.5:1.5b is published under the
+Apache License 2.0; Ollama is distributed under the MIT License. The base
+Docker image `python:3.11-slim` is distributed by the Python Docker Official
+Image maintainers and includes Python (PSF License) and Debian packages under
+their respective licenses.

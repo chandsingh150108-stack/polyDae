@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "polydae"
+version = "0.1.0"
+description = "Local-first policy-to-decision eligibility copilot (polyDae)"
+requires-python = ">=3.11"
+license = "MIT"
+authors = [{ name = "Chand Singh" }]
+# Exact pins; keep in sync with requirements.txt (Docker installs from that file).
+dependencies = [
+    "fastapi==0.168.4",
+    "uvicorn[standard]==0.58.0",
+    "pydantic==2.14.4",
+    "jinja2==3.1.6",
+    "python-multipart==0.0.37",
+    "httpx==0.29.0",
+    "pypdf==7.4.2",
+    "pytest==9.2.0",
+]
+
+[tool.setuptools.packages.find]
+include = ["app*"]
+namespaces = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-ra --strict-markers"

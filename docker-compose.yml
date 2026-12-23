@@ -1,0 +1,16 @@
+services:
+  api:
+    build:
+      context: .
+      args:
+        UID: "${UID:-1000}"
+        GID: "${GID:-1000}"
+    image: polydae-api:local
+    network_mode: host
+    user: "${UID:-1000}:${GID:-1000}"
+    env_file:
+      - .env
+    volumes:
+      - ./data:/app/data
+    restart: unless-stopped
+    command: ["uvicorn", "app.main:app", "--host", "127.0.0.1", "--port", "8000"]

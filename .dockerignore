@@ -1,0 +1,31 @@
+# Version control and local agent/worktree state
+.git
+.agent-workspace
+.worktrees
+
+# Local environments, caches, and build/test artifacts
+.venv
+__pycache__
+*.pyc
+.pytest_cache
+.mypy_cache
+.ruff_cache
+.coverage
+htmlcov
+
+# Local runtime data and secrets (never bake these into the image)
+data
+.env
+.env.*
+!.env.example
+*.sqlite3
+*.sqlite3-*
+*.db
+.local
+.local*
+
+# Optional curator-only downloaded corpus (not redistributed)
+sources/official
+
+# Local workshop notes
+WADLA_5.0_prerequisite_topics.md

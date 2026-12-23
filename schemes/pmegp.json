@@ -1,0 +1,11 @@
+{
+  "scheme": "PMEGP",
+  "name": "Prime Minister's Employment Generation Programme",
+  "status": "active",
+  "effective_from": "2023-12-07",
+  "valid_to": null,
+  "source_urls": [
+    "https://pmegp.msme.gov.in/Documents/UserManual/Revisedguidelines07.12.2023.pdf"
+  ],
+  "as_of": "2026-12-23"
+}

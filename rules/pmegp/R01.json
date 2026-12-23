@@ -1,0 +1,31 @@
+{
+  "id": "R01",
+  "version": "2026.12.1",
+  "scheme": "PMEGP",
+  "effect": "eligibility",
+  "status": "active",
+  "effective_from": "2026-12-23",
+  "valid_to": null,
+  "policy_refs": [
+    {
+      "doc_id": "pmegp-guidelines-2023-12-07",
+      "doc_version": "sha256:8ceffae0fde65169a560f8eca94838bc9e5ab926f02e636a138265230f4cfebc",
+      "page": 1,
+      "paragraph": "An applicant must be above 18 years of age on the date of application.",
+      "start_char": 470,
+      "end_char": 540,
+      "quote_hash": "sha256:f08b4a2ceab3b0e423ab08fe4fb5cf70dfe3517e3c50875b9922e4779ded2d5c"
+    }
+  ],
+  "root": {
+    "type": "criterion",
+    "field": "age",
+    "op": "gt",
+    "value": 18,
+    "value_type": "integer",
+    "unit": "years",
+    "required": true,
+    "judgement_heavy": false,
+    "effect": "eligibility"
+  }
+}

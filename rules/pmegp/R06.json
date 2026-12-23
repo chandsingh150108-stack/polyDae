@@ -1,0 +1,75 @@
+{
+  "id": "R06",
+  "version": "2026.12.1",
+  "scheme": "PMEGP",
+  "effect": "eligibility",
+  "status": "active",
+  "effective_from": "2026-12-23",
+  "valid_to": null,
+  "policy_refs": [
+    {
+      "doc_id": "pmegp-guidelines-2023-12-07",
+      "doc_version": "sha256:8ceffae0fde65169a560f8eca94838bc9e5ab926f02e636a138265230f4cfebc",
+      "page": 1,
+      "paragraph": "The applicant's family must not have availed PMEGP assistance earlier, the applicant must hold Udyam registration, the proposed activity must not be on the negative list, the applicant must not be a bank defaulter, and any default or adverse judgement ambiguity must be resolved as judgement-heavy requiring manual review.",
+      "start_char": 1327,
+      "end_char": 1649,
+      "quote_hash": "sha256:82ed3f507746a8ca2ab0d56039b9b17c744e9eaa119256a2cbe8edf078f144a4"
+    }
+  ],
+  "root": {
+    "type": "all",
+    "children": [
+      {
+        "type": "criterion",
+        "field": "family_availed_pmegp",
+        "op": "eq",
+        "value": false,
+        "value_type": "boolean",
+        "required": true,
+        "judgement_heavy": false,
+        "effect": "eligibility"
+      },
+      {
+        "type": "criterion",
+        "field": "udyam_registered",
+        "op": "eq",
+        "value": true,
+        "value_type": "boolean",
+        "required": true,
+        "judgement_heavy": false,
+        "effect": "eligibility"
+      },
+      {
+        "type": "criterion",
+        "field": "activity_on_negative_list",
+        "op": "eq",
+        "value": false,
+        "value_type": "boolean",
+        "required": true,
+        "judgement_heavy": true,
+        "effect": "eligibility"
+      },
+      {
+        "type": "criterion",
+        "field": "pmegp_judgement_clear",
+        "op": "eq",
+        "value": true,
+        "value_type": "boolean",
+        "required": true,
+        "judgement_heavy": true,
+        "effect": "eligibility"
+      },
+      {
+        "type": "criterion",
+        "field": "defaulted_to_bank",
+        "op": "eq",
+        "value": false,
+        "value_type": "boolean",
+        "required": true,
+        "judgement_heavy": true,
+        "effect": "eligibility"
+      }
+    ]
+  }
+}

@@ -1,0 +1,109 @@
+{
+  "id": "R08",
+  "version": "2026.12.1",
+  "scheme": "SUI",
+  "effect": "eligibility",
+  "status": "active",
+  "effective_from": "2026-12-23",
+  "valid_to": null,
+  "policy_refs": [
+    {
+      "doc_id": "stand-up-india-guidelines",
+      "doc_version": "sha256:eea3c0048de698a94d3767e6ddaa9c3af74c8c81f667e359e53dfc8132966177",
+      "page": 1,
+      "paragraph": "A woman or SC/ST applicant is eligible as an individual; a non-individual entity is eligible where the qualifying promoter holds at least 51% shareholding or control.",
+      "start_char": 589,
+      "end_char": 755,
+      "quote_hash": "sha256:a8291073d5b97911a9b693439df3eafb331526812125647f906afdac23e30b87"
+    }
+  ],
+  "root": {
+    "type": "any",
+    "children": [
+      {
+        "type": "all",
+        "children": [
+          {
+            "type": "criterion",
+            "field": "entity_type",
+            "op": "eq",
+            "value": "individual",
+            "value_type": "enum",
+            "enum": [
+              "individual",
+              "non_individual"
+            ],
+            "required": true,
+            "judgement_heavy": false,
+            "effect": "eligibility"
+          },
+          {
+            "type": "any",
+            "children": [
+              {
+                "type": "criterion",
+                "field": "applicant_category",
+                "op": "eq",
+                "value": "woman",
+                "value_type": "enum",
+                "enum": [
+                  "woman",
+                  "sc_st",
+                  "general"
+                ],
+                "required": true,
+                "judgement_heavy": false,
+                "effect": "eligibility"
+              },
+              {
+                "type": "criterion",
+                "field": "applicant_category",
+                "op": "eq",
+                "value": "sc_st",
+                "value_type": "enum",
+                "enum": [
+                  "woman",
+                  "sc_st",
+                  "general"
+                ],
+                "required": true,
+                "judgement_heavy": false,
+                "effect": "eligibility"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "all",
+        "children": [
+          {
+            "type": "criterion",
+            "field": "entity_type",
+            "op": "eq",
+            "value": "non_individual",
+            "value_type": "enum",
+            "enum": [
+              "individual",
+              "non_individual"
+            ],
+            "required": true,
+            "judgement_heavy": false,
+            "effect": "eligibility"
+          },
+          {
+            "type": "criterion",
+            "field": "qualifying_promoter_control_pct",
+            "op": "gte",
+            "value": "51",
+            "value_type": "decimal",
+            "unit": "percent",
+            "required": true,
+            "judgement_heavy": false,
+            "effect": "eligibility"
+          }
+        ]
+      }
+    ]
+  }
+}

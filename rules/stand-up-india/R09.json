@@ -1,0 +1,68 @@
+{
+  "id": "R09",
+  "version": "2026.12.1",
+  "scheme": "SUI",
+  "effect": "eligibility",
+  "status": "active",
+  "effective_from": "2026-12-23",
+  "valid_to": null,
+  "policy_refs": [
+    {
+      "doc_id": "stand-up-india-guidelines",
+      "doc_version": "sha256:eea3c0048de698a94d3767e6ddaa9c3af74c8c81f667e359e53dfc8132966177",
+      "page": 1,
+      "paragraph": "The applicant must not have defaulted to a bank, the loan amount must be between Rs. 10,00,000 and Rs. 1,00,00,000 (inclusive), and the applicant's own contribution must be at least 10%.",
+      "start_char": 801,
+      "end_char": 987,
+      "quote_hash": "sha256:1d006722c3a012cfd029c5c90aac5f2fb0479d399a75b0f7526dfcffba355f2d"
+    }
+  ],
+  "root": {
+    "type": "all",
+    "children": [
+      {
+        "type": "criterion",
+        "field": "defaulted_to_bank",
+        "op": "eq",
+        "value": false,
+        "value_type": "boolean",
+        "required": true,
+        "judgement_heavy": false,
+        "effect": "eligibility"
+      },
+      {
+        "type": "criterion",
+        "field": "loan_amount_inr",
+        "op": "gte",
+        "value": 1000000,
+        "value_type": "integer",
+        "unit": "INR",
+        "required": true,
+        "judgement_heavy": false,
+        "effect": "eligibility"
+      },
+      {
+        "type": "criterion",
+        "field": "loan_amount_inr",
+        "op": "lte",
+        "value": 10000000,
+        "value_type": "integer",
+        "unit": "INR",
+        "required": true,
+        "judgement_heavy": false,
+        "effect": "eligibility"
+      },
+      {
+        "type": "criterion",
+        "field": "own_contribution_pct",
+        "op": "gte",
+        "value": "10",
+        "value_type": "decimal",
+        "unit": "percent",
+        "required": true,
+        "judgement_heavy": false,
+        "effect": "eligibility"
+      }
+    ]
+  }
+}

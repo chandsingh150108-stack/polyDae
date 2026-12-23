@@ -1,0 +1,22 @@
+# Title: PMEGP Revised Guidelines — Curated Synthetic Demo Excerpt
+# Source-URL: https://pmegp.msme.gov.in/Documents/UserManual/Revisedguidelines07.12.2023.pdf
+# License: Government of India official scheme guidelines; curated demo excerpt only, not for redistribution; verify with the authority
+# Note: Curated synthetic demo excerpt for polyDae testing, not an official document and not legal advice; verify all criteria with the official authority.
+
+1. Applicant age
+An applicant must be above 18 years of age on the date of application.
+
+2. New project only
+Assistance under the scheme is available only for a new project; expansion or upgrade of an existing unit is not eligible.
+
+3. Education requirement
+Where the project is in the manufacturing sector with a project cost above Rs. 10,00,000, or in the service sector with a project cost above Rs. 5,00,000, the applicant must have passed at least Class 8.
+
+4. Project cost ceiling
+Project cost shall not exceed Rs. 50,00,000 for a manufacturing project and Rs. 20,00,000 for a service or trading project.
+
+5. Margin money subsidy rates
+For general category applicants the margin money subsidy is 15% in urban areas and 25% in rural areas; for special category applicants it is 25% in urban areas and 35% in rural areas.
+
+6. Family, registration and default conditions
+The applicant's family must not have availed PMEGP assistance earlier, the applicant must hold Udyam registration, the proposed activity must not be on the negative list, the applicant must not be a bank defaulter, and any default or adverse judgement ambiguity must be resolved as judgement-heavy requiring manual review.

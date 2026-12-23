@@ -1,0 +1,58 @@
+{
+  "id": "R02",
+  "version": "2026.12.1",
+  "scheme": "PMEGP",
+  "effect": "eligibility",
+  "status": "active",
+  "effective_from": "2026-12-23",
+  "valid_to": null,
+  "policy_refs": [
+    {
+      "doc_id": "pmegp-guidelines-2023-12-07",
+      "doc_version": "sha256:8ceffae0fde65169a560f8eca94838bc9e5ab926f02e636a138265230f4cfebc",
+      "page": 1,
+      "paragraph": "Assistance under the scheme is available only for a new project; expansion or upgrade of an existing unit is not eligible.",
+      "start_char": 562,
+      "end_char": 684,
+      "quote_hash": "sha256:2375dac9bb819f72499f4e8d574631492eb632b3750ab84af278a6a7ad62a5a9"
+    }
+  ],
+  "root": {
+    "type": "not",
+    "child": {
+      "type": "any",
+      "children": [
+        {
+          "type": "criterion",
+          "field": "project_type",
+          "op": "eq",
+          "value": "expansion",
+          "value_type": "enum",
+          "enum": [
+            "new",
+            "expansion",
+            "upgrade"
+          ],
+          "required": true,
+          "judgement_heavy": false,
+          "effect": "eligibility"
+        },
+        {
+          "type": "criterion",
+          "field": "project_type",
+          "op": "eq",
+          "value": "upgrade",
+          "value_type": "enum",
+          "enum": [
+            "new",
+            "expansion",
+            "upgrade"
+          ],
+          "required": true,
+          "judgement_heavy": false,
+          "effect": "eligibility"
+        }
+      ]
+    }
+  }
+}

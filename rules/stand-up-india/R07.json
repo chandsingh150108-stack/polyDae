@@ -1,0 +1,46 @@
+{
+  "id": "R07",
+  "version": "2026.12.1",
+  "scheme": "SUI",
+  "effect": "eligibility",
+  "status": "active",
+  "effective_from": "2026-12-23",
+  "valid_to": null,
+  "policy_refs": [
+    {
+      "doc_id": "stand-up-india-guidelines",
+      "doc_version": "sha256:eea3c0048de698a94d3767e6ddaa9c3af74c8c81f667e359e53dfc8132966177",
+      "page": 1,
+      "paragraph": "The applicant must be above 18 years of age and the venture must be the applicant's first-time venture.",
+      "start_char": 440,
+      "end_char": 543,
+      "quote_hash": "sha256:b37d3822739af85928328f294ffd52f98881666407e2da96c29983d30cce53c4"
+    }
+  ],
+  "root": {
+    "type": "all",
+    "children": [
+      {
+        "type": "criterion",
+        "field": "age",
+        "op": "gt",
+        "value": 18,
+        "value_type": "integer",
+        "unit": "years",
+        "required": true,
+        "judgement_heavy": false,
+        "effect": "eligibility"
+      },
+      {
+        "type": "criterion",
+        "field": "first_time_venture",
+        "op": "eq",
+        "value": true,
+        "value_type": "boolean",
+        "required": true,
+        "judgement_heavy": false,
+        "effect": "eligibility"
+      }
+    ]
+  }
+}

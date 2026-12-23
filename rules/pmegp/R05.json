@@ -1,0 +1,44 @@
+{
+  "id": "R05",
+  "version": "2026.12.1",
+  "scheme": "PMEGP",
+  "effect": "informational",
+  "status": "active",
+  "effective_from": "2026-12-23",
+  "valid_to": null,
+  "policy_refs": [
+    {
+      "doc_id": "pmegp-guidelines-2023-12-07",
+      "doc_version": "sha256:8ceffae0fde65169a560f8eca94838bc9e5ab926f02e636a138265230f4cfebc",
+      "page": 1,
+      "paragraph": "For general category applicants the margin money subsidy is 15% in urban areas and 25% in rural areas; for special category applicants it is 25% in urban areas and 35% in rural areas.",
+      "start_char": 1095,
+      "end_char": 1278,
+      "quote_hash": "sha256:529804b2d2ea00057365aebac170e51ad66647727f2e8910ccb6faf5854d58e7"
+    }
+  ],
+  "root": {
+    "type": "criterion",
+    "field": "applicant_category",
+    "op": "in",
+    "value": [
+      "general",
+      "woman",
+      "sc_st"
+    ],
+    "value_type": "enum",
+    "enum": [
+      "woman",
+      "sc_st",
+      "general"
+    ],
+    "required": true,
+    "judgement_heavy": false,
+    "effect": "informational"
+  },
+  "display": {
+    "general": "15% urban / 25% rural",
+    "woman": "25% urban / 35% rural",
+    "sc_st": "25% urban / 35% rural"
+  }
+}

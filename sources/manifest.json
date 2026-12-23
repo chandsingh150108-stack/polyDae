@@ -1,0 +1,28 @@
+{
+  "as_of": "2026-12-23",
+  "notes": "Curated synthetic demo excerpts for offline testing; official URLs recorded for curator verification. No official corpus is redistributed.",
+  "sources": [
+    {
+      "source_id": "pmegp-guidelines-2023-12-07",
+      "title": "PMEGP Revised Guidelines (curated synthetic demo excerpt)",
+      "source_url": "https://pmegp.msme.gov.in/Documents/UserManual/Revisedguidelines07.12.2023.pdf",
+      "license": "Government of India official scheme guidelines; not redistributed — curated demo excerpt only; verify with the official authority",
+      "scheme": "PMEGP",
+      "demo_excerpt": "sources/demo/pmegp.txt",
+      "demo_sha256": "8ceffae0fde65169a560f8eca94838bc9e5ab926f02e636a138265230f4cfebc",
+      "as_of": "2026-12-23",
+      "notes": "Curated synthetic demo excerpt derived from the approved plan scope; not an official document and not legal advice."
+    },
+    {
+      "source_id": "stand-up-india-guidelines",
+      "title": "Stand-Up India Guidelines (curated synthetic demo excerpt)",
+      "source_url": "https://standupmitra.in/Home/SchemeGuidelines",
+      "license": "Government of India official scheme guidelines; not redistributed — curated demo excerpt only; verify with the official authority",
+      "scheme": "SUI",
+      "demo_excerpt": "sources/demo/stand-up-india.txt",
+      "demo_sha256": "eea3c0048de698a94d3767e6ddaa9c3af74c8c81f667e359e53dfc8132966177",
+      "as_of": "2026-12-23",
+      "notes": "Curated synthetic demo excerpt derived from the approved plan scope; not an official document and not legal advice. Related official features page: https://standupmitra.in/Home/SUISchemes"
+    }
+  ]
+}

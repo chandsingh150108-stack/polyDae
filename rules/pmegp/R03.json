@@ -1,0 +1,107 @@
+{
+  "id": "R03",
+  "version": "2026.12.1",
+  "scheme": "PMEGP",
+  "effect": "eligibility",
+  "status": "active",
+  "effective_from": "2026-12-23",
+  "valid_to": null,
+  "policy_refs": [
+    {
+      "doc_id": "pmegp-guidelines-2023-12-07",
+      "doc_version": "sha256:8ceffae0fde65169a560f8eca94838bc9e5ab926f02e636a138265230f4cfebc",
+      "page": 1,
+      "paragraph": "Where the project is in the manufacturing sector with a project cost above Rs. 10,00,000, or in the service sector with a project cost above Rs. 5,00,000, the applicant must have passed at least Class 8.",
+      "start_char": 711,
+      "end_char": 914,
+      "quote_hash": "sha256:24bacac15ba0aea4f23c283b5853cb06c2a9777107185ffc7629b793bc6d8f5d"
+    }
+  ],
+  "root": {
+    "type": "when",
+    "if": {
+      "type": "any",
+      "children": [
+        {
+          "type": "all",
+          "children": [
+            {
+              "type": "criterion",
+              "field": "sector",
+              "op": "eq",
+              "value": "manufacturing",
+              "value_type": "enum",
+              "enum": [
+                "manufacturing",
+                "service",
+                "trading"
+              ],
+              "required": true,
+              "judgement_heavy": false,
+              "effect": "eligibility"
+            },
+            {
+              "type": "criterion",
+              "field": "project_cost_inr",
+              "op": "gt",
+              "value": 1000000,
+              "value_type": "integer",
+              "unit": "INR",
+              "required": true,
+              "judgement_heavy": false,
+              "effect": "eligibility"
+            }
+          ]
+        },
+        {
+          "type": "all",
+          "children": [
+            {
+              "type": "criterion",
+              "field": "sector",
+              "op": "eq",
+              "value": "service",
+              "value_type": "enum",
+              "enum": [
+                "manufacturing",
+                "service",
+                "trading"
+              ],
+              "required": true,
+              "judgement_heavy": false,
+              "effect": "eligibility"
+            },
+            {
+              "type": "criterion",
+              "field": "project_cost_inr",
+              "op": "gt",
+              "value": 500000,
+              "value_type": "integer",
+              "unit": "INR",
+              "required": true,
+              "judgement_heavy": false,
+              "effect": "eligibility"
+            }
+          ]
+        }
+      ]
+    },
+    "then": {
+      "type": "criterion",
+      "field": "education_level",
+      "op": "gte_rank",
+      "value": "class_8",
+      "value_type": "enum",
+      "enum": [
+        "none",
+        "class_8",
+        "class_10",
+        "class_12",
+        "graduate"
+      ],
+      "required": true,
+      "judgement_heavy": false,
+      "effect": "eligibility"
+    }
+  }
+}

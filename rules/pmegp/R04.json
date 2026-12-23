@@ -1,0 +1,86 @@
+{
+  "id": "R04",
+  "version": "2026.12.1",
+  "scheme": "PMEGP",
+  "effect": "eligibility",
+  "status": "active",
+  "effective_from": "2026-12-23",
+  "valid_to": null,
+  "policy_refs": [
+    {
+      "doc_id": "pmegp-guidelines-2023-12-07",
+      "doc_version": "sha256:8ceffae0fde65169a560f8eca94838bc9e5ab926f02e636a138265230f4cfebc",
+      "page": 1,
+      "paragraph": "Project cost shall not exceed Rs. 50,00,000 for a manufacturing project and Rs. 20,00,000 for a service or trading project.",
+      "start_char": 940,
+      "end_char": 1063,
+      "quote_hash": "sha256:610f3335c5fb1801a536d0205193475e09174ed987258eda5ef927751e5049c5"
+    }
+  ],
+  "root": {
+    "type": "all",
+    "children": [
+      {
+        "type": "when",
+        "if": {
+          "type": "criterion",
+          "field": "sector",
+          "op": "eq",
+          "value": "manufacturing",
+          "value_type": "enum",
+          "enum": [
+            "manufacturing",
+            "service",
+            "trading"
+          ],
+          "required": true,
+          "judgement_heavy": false,
+          "effect": "eligibility"
+        },
+        "then": {
+          "type": "criterion",
+          "field": "project_cost_inr",
+          "op": "lte",
+          "value": 5000000,
+          "value_type": "integer",
+          "unit": "INR",
+          "required": true,
+          "judgement_heavy": false,
+          "effect": "eligibility"
+        }
+      },
+      {
+        "type": "when",
+        "if": {
+          "type": "criterion",
+          "field": "sector",
+          "op": "in",
+          "value": [
+            "service",
+            "trading"
+          ],
+          "value_type": "enum",
+          "enum": [
+            "manufacturing",
+            "service",
+            "trading"
+          ],
+          "required": true,
+          "judgement_heavy": false,
+          "effect": "eligibility"
+        },
+        "then": {
+          "type": "criterion",
+          "field": "project_cost_inr",
+          "op": "lte",
+          "value": 2000000,
+          "value_type": "integer",
+          "unit": "INR",
+          "required": true,
+          "judgement_heavy": false,
+          "effect": "eligibility"
+        }
+      }
+    ]
+  }
+}

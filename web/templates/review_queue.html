@@ -1,0 +1,181 @@
+{% extends "base.html" %}
+{% set current_status = status|default('all') %}
+{% set page_limit = limit|default(20) %}
+{% block title %}Review queue · polyDae{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <p class="eyebrow">Synthetic cases · per-fact human review</p>
+    <h1>Review queue</h1>
+    <p class="lede">Every case starts here. Open a case to normalize a synthetic applicant note, review each fact individually, and record an immutable decision.</p>
+  </div>
+  <div class="page-header__aside">
+    <span class="badge badge--policy"><span aria-hidden="true">§</span> No bulk actions — per-fact acceptance only</span>
+  </div>
+</div>
+
+<div class="queue-layout">
+  <section class="stack" aria-labelledby="queue-heading">
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <h2 id="queue-heading">Cases</h2>
+          <p class="hint">Showing up to {{ page_limit }} cases per page, newest first.</p>
+        </div>
+        <form class="filter-form" method="get" action="/review-queue" aria-label="Filter review queue by status">
+          <div class="field field--inline">
+            <label for="queue-status">Status</label>
+            <select id="queue-status" name="status">
+              <option value="all"{% if current_status == 'all' %} selected{% endif %}>all</option>
+              <option value="open"{% if current_status == 'open' %} selected{% endif %}>open</option>
+              <option value="in_review"{% if current_status == 'in_review' %} selected{% endif %}>in_review</option>
+              <option value="resolved"{% if current_status == 'resolved' %} selected{% endif %}>resolved</option>
+            </select>
+          </div>
+          <input type="hidden" name="limit" value="{{ page_limit }}">
+          <button type="submit" class="btn btn--secondary">Apply filter</button>
+        </form>
+      </div>
+
+      {% if status is defined and current_status != 'all' %}
+      <p class="hint filter-note">
+        Filtered by <code>{{ current_status }}</code>.
+        <a href="/review-queue?status=all&amp;limit={{ page_limit }}">Clear filter</a>
+      </p>
+      {% endif %}
+
+      {% if items %}
+      <ol class="queue-list">
+        {% for item in items %}
+        {% set item_status = (item.status|string)|lower %}
+        <li class="queue-item">
+          <div class="queue-item__main">
+            <div class="queue-item__title">
+              <h3><a href="/cases/{{ item.profile_id }}">{{ item.synthetic_label }}</a></h3>
+              <span class="badge badge--scheme">{{ item.scheme }}</span>
+              <span class="badge badge--state">State {{ item.state }}</span>
+              <span class="badge badge--{{ item_status }}">
+                {% if item_status == 'resolved' %}<span aria-hidden="true">✓</span>{% elif item_status == 'open' %}<span aria-hidden="true">○</span>{% else %}<span aria-hidden="true">◐</span>{% endif %}
+                {{ item_status }}
+              </span>
+              {% if item.outcome is not none %}
+              {% set out_text = (item.outcome|string)|lower %}
+              <span class="badge badge--{{ out_text }}">
+                {% if out_text == 'eligible' %}<span aria-hidden="true">✓</span>{% elif out_text == 'ineligible' %}<span aria-hidden="true">✕</span>{% else %}<span aria-hidden="true">?</span>{% endif %}
+                {{ out_text }}
+              </span>
+              {% endif %}
+            </div>
+            <dl class="meta-grid meta-grid--compact">
+              <div>
+                <dt>Profile</dt>
+                <dd><code>{{ item.profile_id }}</code></dd>
+              </div>
+              <div>
+                <dt>Created</dt>
+                <dd>{{ item.created_at }}</dd>
+              </div>
+              <div>
+                <dt>Updated</dt>
+                <dd>{{ item.updated_at }}</dd>
+              </div>
+              {% if item.decision_id %}
+              <div>
+                <dt>Decision</dt>
+                <dd><a href="/decisions/{{ item.decision_id }}"><code>{{ item.decision_id }}</code></a></dd>
+              </div>
+              {% else %}
+              <div>
+                <dt>Decision</dt>
+                <dd class="muted">Not recorded yet</dd>
+              </div>
+              {% endif %}
+            </dl>
+          </div>
+          <div class="queue-item__actions">
+            <a class="btn btn--primary" href="/cases/{{ item.profile_id }}">Open case</a>
+            {% if item.decision_id %}
+            <a class="btn btn--secondary" href="/decisions/{{ item.decision_id }}">View decision</a>
+            {% endif %}
+          </div>
+        </li>
+        {% endfor %}
+      </ol>
+
+      <nav class="pagination" aria-label="Review queue pagination">
+        {% if next_cursor %}
+        <a class="btn btn--secondary" href="/review-queue?status={{ current_status|urlencode }}&amp;limit={{ page_limit }}&amp;cursor={{ next_cursor|urlencode }}">Next page</a>
+        <span class="hint">Page size {{ page_limit }}</span>
+        {% else %}
+        <span class="hint">End of results · page size {{ page_limit }}</span>
+        {% endif %}
+      </nav>
+      {% else %}
+      <div class="empty-state" role="status">
+        <p class="empty-state__title">No cases to show</p>
+        <p>{% if current_status == 'all' %}Create a synthetic case to begin.{% else %}No cases match status <code>{{ current_status }}</code>.{% endif %}</p>
+        {% if current_status != 'all' %}
+        <p><a href="/review-queue?status=all&amp;limit={{ page_limit }}">Show all statuses</a></p>
+        {% endif %}
+      </div>
+      {% endif %}
+    </div>
+  </section>
+
+  <aside class="sidebar" aria-labelledby="new-case-heading">
+    <section class="card">
+      <h2 id="new-case-heading">New synthetic case</h2>
+      <p class="hint">Profile metadata only: label, scheme, state, and as-of date. No eligibility values or real personal data are entered here.</p>
+      <form method="post" action="/cases" class="form-stack">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token|default('') }}">
+
+        <div class="field">
+          <label for="synthetic_label">Synthetic label</label>
+          <input id="synthetic_label" name="synthetic_label" type="text" required
+                 minlength="5" maxlength="40" pattern="SYN-[A-Z0-9-]{1,30}"
+                 placeholder="SYN-CASE-01" autocomplete="off"
+                 aria-describedby="synthetic_label_hint">
+          <p class="hint" id="synthetic_label_hint">Must start with <code>SYN-</code> and use uppercase letters, digits, or hyphens. Never use real names.</p>
+        </div>
+
+        <div class="field">
+          <label for="scheme">Scheme</label>
+          <select id="scheme" name="scheme" required aria-describedby="scheme_hint">
+            <option value="PMEGP">PMEGP — Prime Minister's Employment Generation Programme</option>
+            <option value="SUI">SUI — Stand-Up India</option>
+            <option value="SISFS">SISFS — Startup India Seed Fund Scheme (archived, read-only)</option>
+          </select>
+          <p class="hint" id="scheme_hint">SISFS is closed and archived; its cases are read-only and cannot receive decisions.</p>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="state">State code</label>
+            <input id="state" name="state" type="text" required minlength="2" maxlength="2"
+                   pattern="[A-Z]{2}" placeholder="UP" autocapitalize="characters"
+                   autocomplete="off" aria-describedby="state_hint">
+            <p class="hint" id="state_hint">Two uppercase letters, e.g. UP, MH, KA.</p>
+          </div>
+          <div class="field">
+            <label for="as_of">As-of date</label>
+            <input id="as_of" name="as_of" type="date" required>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn--primary">Create case</button>
+      </form>
+    </section>
+
+    <section class="card card--subtle" aria-labelledby="queue-notes-heading">
+      <h2 id="queue-notes-heading">How review works</h2>
+      <ul class="plain-list">
+        <li>Normalization only <strong>proposes</strong> facts; nothing is auto-accepted.</li>
+        <li>Each fact is accepted, edited, or rejected on its own.</li>
+        <li>Policy quotes attach to rules, never to applicant facts.</li>
+        <li>Decisions are immutable and leave an audit hash-chain event.</li>
+      </ul>
+    </section>
+  </aside>
+</div>
+{% endblock %}

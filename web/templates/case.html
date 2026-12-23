@@ -1,0 +1,431 @@
+{% extends "base.html" %}
+{% block title %}Case {{ profile.synthetic_label }} · polyDae{% endblock %}
+
+{% block content %}
+{% set profile_id = profile.profile_id %}
+{% set scheme_obj = scheme if scheme is defined else none %}
+{% set scheme_status_text = (scheme_obj.status|string)|lower if scheme_obj else '' %}
+{% set is_closed = (scheme_closed|default(false)) or (scheme_status_text == 'closed') %}
+{% set fact_list = facts if facts is defined and facts else [] %}
+{% set rule_list = rule_views if rule_views is defined and rule_views else [] %}
+{% set field_map = fields if fields is defined and fields else {} %}
+
+{% set note_text = '' %}
+{% if note is defined and note is not none %}
+  {% if note is string %}
+    {% set note_text = note %}
+  {% elif note.text is defined %}
+    {% set note_text = note.text %}
+  {% endif %}
+{% endif %}
+
+{% set current_job_id = '' %}
+{% set job_status_text = '' %}
+{% if current_job %}
+  {% if current_job is string %}
+    {% set current_job_id = current_job %}
+    {% set job_status_text = 'queued' %}
+  {% else %}
+    {% set current_job_id = current_job.job_id if current_job.job_id is defined else '' %}
+    {% set job_status_text = (current_job.status|string)|lower if current_job.status is defined else 'queued' %}
+  {% endif %}
+{% endif %}
+{% set job_pending = current_job and job_status_text in ['queued', 'running'] %}
+
+<div class="page-header">
+  <div>
+    <p class="eyebrow"><a href="/review-queue">Review queue</a> / Case workspace</p>
+    <h1>{{ profile.synthetic_label }}</h1>
+    <div class="badge-row">
+      <span class="badge badge--scheme">{{ profile.scheme }}</span>
+      <span class="badge badge--state">State {{ profile.state }}</span>
+      <span class="badge badge--muted">As-of {{ profile.as_of }}</span>
+      {% if is_closed %}
+      <span class="badge badge--archived"><span aria-hidden="true">▣</span> archived · read-only</span>
+      {% endif %}
+    </div>
+  </div>
+  <div class="page-header__aside">
+    <a class="btn btn--secondary" href="/review-queue">Back to queue</a>
+  </div>
+</div>
+
+{% if error %}
+<div class="alert alert--error" role="alert">
+  <p class="alert__title">{{ error.title if error is defined and error.title is defined and error.title else 'Action not completed' }}</p>
+  <p>{{ error.detail if error is defined and error.detail is defined and error.detail else error }}</p>
+  {% if error is defined and error.code is defined and error.code %}
+  <p class="hint">Code: <code>{{ error.code }}</code></p>
+  {% endif %}
+</div>
+{% endif %}
+
+{% if is_closed %}
+<div class="notice notice--archived" role="status">
+  <p><span aria-hidden="true">▣</span> <strong>Archived scheme — read-only notice.</strong> {{ profile.scheme }} is closed and archived. Facts and profile metadata are viewable, but note normalization, fact changes, and new decisions are disabled.</p>
+</div>
+{% endif %}
+
+<div class="case-layout">
+  <div class="stack">
+    <section class="card" aria-labelledby="note-heading">
+      <div class="card-head">
+        <div>
+          <h2 id="note-heading">Applicant note</h2>
+          <p class="hint">Untrusted free text. Use synthetic content only; the note is never logged or audited.</p>
+        </div>
+      </div>
+
+      {% if job_pending %}
+      <div class="job-poller notice notice--info" data-job-id="{{ current_job_id }}" role="status" aria-live="polite">
+        <p><strong>Normalizing note…</strong> <span class="badge badge--in_review" data-job-status>{{ job_status_text }}</span></p>
+        <p class="hint">Polling this job for up to 60 seconds, then reloading the page. Extraction proposes facts only and never accepts them.</p>
+      </div>
+      {% elif current_job and job_status_text == 'failed' %}
+      <div class="alert alert--warning" role="alert">
+        <p><strong>Note normalization failed.</strong> Sanitized error code: <code>{{ (current_job.error_code if current_job.error_code is defined and current_job.error_code else 'unknown') }}</code></p>
+        <p class="hint">No facts were auto-accepted. You can retry or add facts manually.</p>
+      </div>
+      {% elif current_job and job_status_text == 'succeeded' %}
+      <p class="notice notice--ok" role="status"><span aria-hidden="true">✓</span> Latest normalization job succeeded (<code>{{ current_job_id }}</code>). Proposed facts appear below for individual review.</p>
+      {% endif %}
+
+      {% if is_closed %}
+      <div class="field">
+        <p class="label-text">Applicant note (synthetic only)</p>
+        {% if note_text %}
+        <p class="readonly-text">{{ note_text }}</p>
+        {% else %}
+        <p class="muted">No stored note.</p>
+        {% endif %}
+      </div>
+      {% else %}
+      <form method="post" action="/cases/{{ profile_id }}/extract" class="form-stack">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token|default('') }}">
+        <div class="field">
+          <label for="note">Applicant note (synthetic only)</label>
+          <textarea id="note" name="note" rows="7" aria-describedby="note-hint" placeholder="Paste or type a synthetic applicant note…">{{ note_text }}</textarea>
+          <p class="hint" id="note-hint">{% if note_text %}Leave blank to re-use the stored note.{% else %}Sent only to the local Ollama model for normalization; never auto-accepted.{% endif %}</p>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn--primary">Normalize note</button>
+          <span class="hint">Returns a job; proposed facts still need per-fact review.</span>
+        </div>
+      </form>
+      {% if note is defined and note and note.created_at is defined %}
+      <dl class="meta-grid meta-grid--compact note-meta">
+        <div><dt>Stored note hash</dt><dd><code class="hash">{{ note.note_hash }}</code></dd></div>
+        <div><dt>Stored at</dt><dd>{{ note.created_at }}</dd></div>
+        <div><dt>Retention expires</dt><dd>{{ note.retention_expires_at }}</dd></div>
+      </dl>
+      {% endif %}
+      {% endif %}
+    </section>
+
+    <section class="card" aria-labelledby="facts-heading">
+      <div class="card-head">
+        <div>
+          <h2 id="facts-heading">Facts <span class="count">{{ fact_list|length }}</span></h2>
+          <p class="hint">Versioned eligibility inputs. Policy citations appear on rules, never on facts; editing a fact creates a new manual version with no verified badge. No bulk acceptance — every fact is reviewed individually.</p>
+        </div>
+      </div>
+
+      {% if fact_list %}
+      <div class="fact-list">
+        {% for fact in fact_list %}
+        {% set f_status = (fact.status|string)|lower %}
+        {% set prov = (fact.provenance|string)|lower %}
+        {% set spec = field_map.get(fact.field_path) if field_map else none %}
+        {% if fact.value is boolean %}
+          {% set value_text = 'true' if fact.value else 'false' %}
+        {% else %}
+          {% set value_text = fact.value|string %}
+        {% endif %}
+        <article class="fact-card" aria-labelledby="fact-{{ fact.fact_id }}-title">
+          <div class="fact-card__head">
+            <div class="fact-card__title">
+              <h3 id="fact-{{ fact.fact_id }}-title"><code>{{ fact.field_path }}</code></h3>
+              {% if spec and spec.unit %}<span class="unit">{{ spec.unit }}</span>{% endif %}
+            </div>
+            <div class="badge-row">
+              <span class="badge badge--{{ prov }}">
+                <span aria-hidden="true">{{ '◆' if prov == 'manual' else ('◇' if prov == 'llm' else '●') }}</span>
+                provenance: {{ prov }}
+              </span>
+              <span class="badge badge--{{ f_status }}">
+                {% if f_status == 'accepted' %}<span aria-hidden="true">✓</span>{% elif f_status == 'rejected' %}<span aria-hidden="true">✕</span>{% elif f_status == 'superseded' %}<span aria-hidden="true">↺</span>{% else %}<span aria-hidden="true">◌</span>{% endif %}
+                {{ f_status }}
+              </span>
+            </div>
+          </div>
+
+          <dl class="meta-grid">
+            <div><dt>Value</dt><dd class="fact-value">{{ value_text }}</dd></div>
+            <div><dt>Status</dt><dd>{{ f_status }}</dd></div>
+            <div><dt>Version</dt><dd>v{{ fact.version }}</dd></div>
+            <div><dt>Provenance</dt><dd>{{ prov }}{% if fact.method %} · {{ fact.method }}{% endif %}</dd></div>
+            {% if fact.model_version %}<div><dt>Model version</dt><dd>{{ fact.model_version }}</dd></div>{% endif %}
+            {% if fact.supersedes_id %}<div><dt>Supersedes</dt><dd><code>{{ fact.supersedes_id }}</code></dd></div>{% endif %}
+            <div><dt>Updated</dt><dd>{{ fact.updated_at }}</dd></div>
+            <div><dt>Fact ID</dt><dd><code>{{ fact.fact_id }}</code></dd></div>
+          </dl>
+
+          {% if fact.reject_reason %}
+          <p class="reject-reason"><span class="label-text">Rejection reason:</span> {{ fact.reject_reason }}</p>
+          {% endif %}
+
+          {% if not is_closed and f_status in ['proposed', 'accepted'] %}
+          {% set fact_if_match = fact_etags.get(fact.fact_id, '') if fact_etags is defined and fact_etags else '' %}
+          <div class="fact-actions">
+            <div class="action-group">
+              <form method="post" action="/cases/{{ profile_id }}/facts/{{ fact.fact_id }}/accept" class="inline-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token|default('') }}">
+                <input type="hidden" name="if_match" value="{{ fact_if_match }}">
+                <button type="submit" class="btn btn--primary btn--small">{{ 'Re-accept unchanged' if f_status == 'accepted' else 'Accept as proposed' }}</button>
+              </form>
+              <form method="post" action="/cases/{{ profile_id }}/facts/{{ fact.fact_id }}/accept" class="inline-form inline-form--grow">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token|default('') }}">
+                <input type="hidden" name="if_match" value="{{ fact_if_match }}">
+                <div class="field field--inline">
+                  <label for="edit-{{ fact.fact_id }}">Edit value &amp; accept</label>
+                  <input id="edit-{{ fact.fact_id }}" name="value" type="text" value="{{ value_text }}" required autocomplete="off">
+                </div>
+                <button type="submit" class="btn btn--secondary btn--small">Save edit</button>
+              </form>
+              <form method="post" action="/cases/{{ profile_id }}/facts/{{ fact.fact_id }}/reject" class="inline-form inline-form--grow">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token|default('') }}">
+                <input type="hidden" name="if_match" value="{{ fact_if_match }}">
+                <div class="field field--inline">
+                  <label for="reject-{{ fact.fact_id }}">Reject reason</label>
+                  <input id="reject-{{ fact.fact_id }}" name="reason" type="text" required maxlength="280" autocomplete="off" placeholder="Why is this proposal invalid?">
+                </div>
+                <button type="submit" class="btn btn--danger btn--small">Reject</button>
+              </form>
+            </div>
+            <p class="hint">Accept as-is, edit (saves a new manual version and supersedes this one), or reject. Every action is checked against this fact's ETag.</p>
+          </div>
+          {% elif not is_closed %}
+          <p class="hint fact-closed-note">No further actions for a {{ f_status }} fact.</p>
+          {% endif %}
+        </article>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="empty-state" role="status">
+        <p class="empty-state__title">No facts yet</p>
+        <p>Normalize the applicant note or add a manual fact below. With zero accepted facts, a decision stays <code>needs_review</code>.</p>
+      </div>
+      {% endif %}
+    </section>
+
+    {% if not is_closed %}
+    <section class="card" aria-labelledby="manual-fact-heading">
+      <div class="card-head">
+        <div>
+          <h2 id="manual-fact-heading">Add manual fact</h2>
+          <p class="hint">Saved immediately as <code>accepted</code> with <code>manual</code> provenance at version 1. Only one active fact per field path is allowed.</p>
+        </div>
+      </div>
+      <form method="post" action="/cases/{{ profile_id }}/facts/manual" class="form-stack">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token|default('') }}">
+        <input type="hidden" name="if_match" value="{{ facts_etag|default('') }}">
+        <div class="field-row">
+          <div class="field">
+            <label for="manual-field">Field</label>
+            <select id="manual-field" name="field_path" required data-fact-field aria-describedby="manual-fact-hint">
+              {% for path, spec in field_map.items() %}
+              <option value="{{ path }}"
+                      data-value-type="{{ spec.value_type }}"
+                      data-unit="{{ spec.unit if spec.unit else '' }}"
+                      data-enum="{{ spec.enum|join(',') if spec.enum else '' }}"
+                      data-min="{{ spec.min_value if spec.min_value is not none else '' }}"
+                      data-max="{{ spec.max_value if spec.max_value is not none else '' }}">{{ path }} ({{ spec.value_type }}{% if spec.unit %}, {{ spec.unit }}{% endif %})</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="field">
+            <label for="manual-value">Value</label>
+            <input id="manual-value" name="value" type="text" required autocomplete="off" list="fact-value-options" data-fact-value aria-describedby="manual-fact-hint">
+          </div>
+        </div>
+        <datalist id="fact-value-options"></datalist>
+        <p class="hint" id="manual-fact-hint" data-fact-hint>Choose a field to see its type, range, and allowed values. Booleans are <code>true</code> or <code>false</code>.</p>
+        <div class="form-actions">
+          <button type="submit" class="btn btn--primary">Add manual fact</button>
+        </div>
+      </form>
+    </section>
+    {% endif %}
+  </div>
+
+  <aside class="sidebar" aria-label="Case context and decision">
+    <section class="card" aria-labelledby="scheme-heading">
+      <h2 id="scheme-heading">Scheme &amp; profile</h2>
+      {% if scheme_obj %}
+      <dl class="meta-grid">
+        <div><dt>Scheme</dt><dd><strong>{{ scheme_obj.scheme }}</strong><br>{{ scheme_obj.name }}</dd></div>
+        <div>
+          <dt>Status</dt>
+          <dd>
+            <span class="badge badge--{{ 'archived' if is_closed else 'active' }}">
+              <span aria-hidden="true">{{ '▣' if is_closed else '●' }}</span>
+              {{ 'closed · archived' if is_closed else 'active' }}
+            </span>
+          </dd>
+        </div>
+        <div><dt>Effective from</dt><dd>{{ scheme_obj.effective_from }}</dd></div>
+        <div><dt>Valid to</dt><dd>{{ scheme_obj.valid_to if scheme_obj.valid_to else 'open-ended' }}</dd></div>
+        <div><dt>Scheme as-of</dt><dd>{{ scheme_obj.as_of }}</dd></div>
+      </dl>
+      {% if scheme_obj.source_urls %}
+      <div class="source-list">
+        <h3 class="mini-heading">Scheme sources</h3>
+        <ul class="link-list">
+          {% for source_url in scheme_obj.source_urls %}
+          <li>
+            {% if source_url[:8] == 'https://' or source_url[:7] == 'http://' %}
+            <a href="{{ source_url }}" target="_blank" rel="noopener noreferrer">{{ source_url }}</a>
+            {% else %}
+            {{ source_url }}
+            {% endif %}
+          </li>
+          {% endfor %}
+        </ul>
+      </div>
+      {% endif %}
+      {% endif %}
+
+      <h3 class="mini-heading">Profile metadata</h3>
+      <dl class="meta-grid">
+        <div><dt>Label</dt><dd>{{ profile.synthetic_label }}</dd></div>
+        <div><dt>Profile</dt><dd><code>{{ profile.profile_id }}</code></dd></div>
+        <div><dt>State</dt><dd>{{ profile.state }}</dd></div>
+        <div><dt>As-of</dt><dd>{{ profile.as_of }}</dd></div>
+        <div><dt>Version</dt><dd>v{{ profile.version }}</dd></div>
+        <div><dt>Created</dt><dd>{{ profile.created_at }}</dd></div>
+      </dl>
+    </section>
+
+    <section class="card decision-panel" aria-labelledby="decision-heading">
+      <div class="card-head">
+        <div>
+          <h2 id="decision-heading">Decision panel</h2>
+          <p class="hint">{{ profile.scheme }} · as-of {{ profile.as_of }}</p>
+        </div>
+      </div>
+
+      {% if is_closed %}
+      <p class="notice notice--archived" role="status"><span aria-hidden="true">▣</span> <strong>Archived scheme.</strong> No preview or new decision can be created for {{ profile.scheme }}.</p>
+      {% elif preview and preview.stale %}
+      <div class="alert alert--warning" role="status">
+        <p><strong>Preview unavailable — stale or unverified sources.</strong></p>
+        <p class="hint">Decision creation is blocked until policy sources and rule validity are verified for this as-of date (<code>stale_source</code>).</p>
+      </div>
+      {% elif preview and preview.outcome is not none %}
+      {% set prev_out = (preview.outcome|string)|lower %}
+      <p class="outcome-line">
+        <span class="label-text">Current preview</span>
+        <span class="badge badge--{{ prev_out }} badge--lg">
+          {% if prev_out == 'eligible' %}<span aria-hidden="true">✓</span>{% elif prev_out == 'ineligible' %}<span aria-hidden="true">✕</span>{% else %}<span aria-hidden="true">?</span>{% endif %}
+          {{ prev_out }}
+        </span>
+      </p>
+      {% else %}
+      <p class="outcome-line">
+        <span class="label-text">Current preview</span>
+        <span class="badge badge--pending badge--lg"><span aria-hidden="true">◌</span> PENDING</span>
+      </p>
+      <p class="hint">A preview outcome appears once the case can be evaluated.</p>
+      {% endif %}
+
+      <h3 class="section-subhead">Rule trace</h3>
+      {% if rule_list %}
+      <ol class="rule-list">
+        {% for rule in rule_list %}
+        {% set st = rule.status if rule.status is not none else 'pending' %}
+        {% set st_text = (st|string)|lower %}
+        {% set effect_text = (rule.effect|string)|lower %}
+        <li class="rule-card rule-card--{{ effect_text }}">
+          <div class="rule-head">
+            <div class="rule-id">
+              <strong>{{ rule.rule_id }}</strong>
+              <span class="badge badge--{{ st_text }}">
+                {% if st_text == 'pass' %}<span aria-hidden="true">✓</span>{% elif st_text == 'fail' %}<span aria-hidden="true">✕</span>{% elif st_text == 'unknown' %}<span aria-hidden="true">?</span>{% else %}<span aria-hidden="true">◌</span>{% endif %}
+                {{ 'PASS' if st_text == 'pass' else ('FAIL' if st_text == 'fail' else ('UNKNOWN' if st_text == 'unknown' else 'PENDING')) }}
+              </span>
+            </div>
+            <div class="badge-row">
+              <span class="badge badge--muted">v{{ rule.rule_version }}</span>
+              <span class="badge badge--effect">{{ effect_text }}</span>
+            </div>
+          </div>
+
+          {% if rule.informational %}
+          <p class="informational"><span class="label-text">Informational:</span> {{ rule.informational }} <span class="hint">(excluded from outcome aggregation)</span></p>
+          {% endif %}
+          {% if rule.used_fields %}
+          <p class="rule-meta"><span class="label-text">Uses:</span> {% for field_name in rule.used_fields %}<code>{{ field_name }}</code>{% if not loop.last %}, {% endif %}{% endfor %}</p>
+          {% endif %}
+          {% if rule.missing_paths %}
+          <p class="rule-meta missing"><span class="label-text">Missing:</span> {% for field_name in rule.missing_paths %}<code>{{ field_name }}</code>{% if not loop.last %}, {% endif %}{% endfor %}</p>
+          {% endif %}
+
+          {% if rule.policy_citations %}
+          <div class="citation-list">
+            {% for cite in rule.policy_citations %}
+            <figure class="citation">
+              <figcaption><span class="label-text">Policy citation</span> · <code>{{ cite.doc_id }}</code> · <code>{{ cite.doc_version }}</code> · page {{ cite.page }}</figcaption>
+              <blockquote class="policy-quote">{{ cite.paragraph }}</blockquote>
+              <p class="badge badge--policy"><span aria-hidden="true">§</span> policy quote matched verbatim; threshold manually reviewed</p>
+              <p class="citation-meta">Rule {{ cite.rule_id }} v{{ cite.rule_version }} · verified {{ cite.verified_at }} · offsets {{ cite.start_char }}–{{ cite.end_char }} · hash <code class="hash">{{ cite.quote_hash }}</code></p>
+            </figure>
+            {% endfor %}
+          </div>
+          {% endif %}
+        </li>
+        {% endfor %}
+      </ol>
+      {% else %}
+      <p class="hint">No rule trace available yet.</p>
+      {% endif %}
+
+      {% if preview and preview.missing_paths %}
+      <div class="missing-box">
+        <h3 class="mini-heading">Missing required fields</h3>
+        <ul class="chip-list">
+          {% for path in preview.missing_paths %}
+          <li><code>{{ path }}</code></li>
+          {% endfor %}
+        </ul>
+      </div>
+      {% endif %}
+
+      {% if latest_decision %}
+      <div class="latest-decision">
+        <p class="hint">Latest recorded decision</p>
+        {% set latest_out = (latest_decision.outcome|string)|lower %}
+        <div class="badge-row">
+          <span class="badge badge--{{ latest_out }}">
+            {% if latest_out == 'eligible' %}<span aria-hidden="true">✓</span>{% elif latest_out == 'ineligible' %}<span aria-hidden="true">✕</span>{% else %}<span aria-hidden="true">?</span>{% endif %}
+            {{ latest_out }}
+          </span>
+          <a class="btn btn--secondary btn--small" href="/decisions/{{ latest_decision.decision_id }}">View decision</a>
+        </div>
+      </div>
+      {% endif %}
+
+      {% if not is_closed %}
+      <form method="post" action="/cases/{{ profile_id }}/decisions" class="form-stack decision-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token|default('') }}">
+        <input type="hidden" name="idempotency_key" value="{{ idempotency_key|default('') }}">
+        <button type="submit" class="btn btn--primary btn--wide">Make decision</button>
+        <p class="hint">Creates an immutable decision with the rule trace, input-fact hashes, and policy-citation snapshot. Re-submitting this page's form is idempotent.</p>
+      </form>
+      {% else %}
+      <button type="button" class="btn btn--primary btn--wide" disabled aria-disabled="true">Make decision (archived)</button>
+      <p class="hint">Archived schemes cannot receive new decisions (<code>scheme_closed</code>).</p>
+      {% endif %}
+    </section>
+  </aside>
+</div>
+{% endblock %}

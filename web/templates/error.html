@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% set p = problem if problem is defined and problem else {} %}
+{% block title %}{{ p.title if p.title is defined and p.title else 'Error' }} · polyDae{% endblock %}
+
+{% block content %}
+<div class="error-layout">
+  <section class="card error-card" aria-labelledby="error-heading">
+    <p class="eyebrow">Request could not be completed</p>
+    <div class="error-head">
+      <span class="error-code" aria-label="HTTP status">{{ p.status if p.status is defined and p.status else 'Error' }}</span>
+      <h1 id="error-heading">{{ p.title if p.title is defined and p.title else 'Something went wrong' }}</h1>
+    </div>
+    <div class="alert alert--error" role="alert">
+      <p>{{ p.detail if p.detail is defined and p.detail else 'The request failed. No changes were made.' }}</p>
+      {% if p.code is defined and p.code %}
+      <p class="hint">Error code: <code>{{ p.code }}</code></p>
+      {% endif %}
+      {% if p.instance is defined and p.instance %}
+      <p class="hint">Instance: <code>{{ p.instance }}</code></p>
+      {% endif %}
+    </div>
+    <p class="hint">Nothing was logged with raw note text, policy quotes, fact values, or rejection reasons. Return to the review queue to continue.</p>
+    <div class="form-actions">
+      <a class="btn btn--primary" href="/review-queue">Back to review queue</a>
+    </div>
+  </section>
+</div>
+{% endblock %}

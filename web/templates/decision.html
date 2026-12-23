@@ -1,0 +1,394 @@
+{% extends "base.html" %}
+{% block title %}Decision {{ decision.decision_id }} · polyDae{% endblock %}
+
+{% block content %}
+{% set out_text = (decision.outcome|string)|lower %}
+{% set views = rule_views if rule_views is defined and rule_views else [] %}
+{% set override_list = overrides if overrides is defined and overrides else [] %}
+{% set events = audit_events if audit_events is defined and audit_events else [] %}
+{% set citations = decision.policy_citations if decision.policy_citations is defined and decision.policy_citations else [] %}
+{% set input_facts = decision.input_facts if decision.input_facts is defined and decision.input_facts else [] %}
+{% set base_key = idempotency_key|default('') %}
+{% set limitation = audit_limitation|default('detects local row edits unless the chain is recomputed; no external anchor; not tamper-proof against local root') %}
+
+<div class="page-header">
+  <div>
+    <p class="eyebrow"><a href="/review-queue">Review queue</a> / Decision &amp; audit</p>
+    <h1>Decision <code class="id-code">{{ decision.decision_id }}</code></h1>
+    <div class="badge-row">
+      <span class="badge badge--{{ out_text }} badge--lg">
+        {% if out_text == 'eligible' %}<span aria-hidden="true">✓</span>{% elif out_text == 'ineligible' %}<span aria-hidden="true">✕</span>{% else %}<span aria-hidden="true">?</span>{% endif %}
+        {{ out_text }}
+      </span>
+      <span class="badge badge--scheme">{{ decision.scheme }}</span>
+      <span class="badge badge--muted">As-of {{ decision.as_of }}</span>
+      <span class="badge badge--muted">{{ 'origin: ' ~ decision.origin }}</span>
+    </div>
+  </div>
+  <div class="page-header__aside">
+    {% if profile %}
+    <a class="btn btn--secondary" href="/cases/{{ decision.profile_id }}">Back to case</a>
+    {% endif %}
+    <a class="btn btn--secondary" href="/review-queue">Review queue</a>
+  </div>
+</div>
+
+<div class="decision-layout">
+  <div class="stack">
+    <section class="card" aria-labelledby="rule-trace-heading">
+      <div class="card-head">
+        <div>
+          <h2 id="rule-trace-heading">Rule trace</h2>
+          <p class="hint">Per-rule three-valued outcome (PASS / FAIL / UNKNOWN). Informational rules are shown for context and excluded from outcome aggregation.</p>
+        </div>
+      </div>
+
+      {% if views %}
+      <ol class="rule-list">
+        {% for rule in views %}
+        {% set st = rule.status if rule.status is not none else 'pending' %}
+        {% set st_text = (st|string)|lower %}
+        {% set effect_text = (rule.effect|string)|lower %}
+        <li class="rule-card rule-card--{{ effect_text }}">
+          <div class="rule-head">
+            <div class="rule-id">
+              <strong>{{ rule.rule_id }}</strong>
+              <span class="badge badge--{{ st_text }}">
+                {% if st_text == 'pass' %}<span aria-hidden="true">✓</span>{% elif st_text == 'fail' %}<span aria-hidden="true">✕</span>{% elif st_text == 'unknown' %}<span aria-hidden="true">?</span>{% else %}<span aria-hidden="true">◌</span>{% endif %}
+                {{ 'PASS' if st_text == 'pass' else ('FAIL' if st_text == 'fail' else ('UNKNOWN' if st_text == 'unknown' else 'PENDING')) }}
+              </span>
+            </div>
+            <div class="badge-row">
+              <span class="badge badge--muted">v{{ rule.rule_version }}</span>
+              <span class="badge badge--effect">{{ effect_text }}</span>
+            </div>
+          </div>
+
+          {% if rule.informational %}
+          <p class="informational"><span class="label-text">Informational:</span> {{ rule.informational }} <span class="hint">(excluded from outcome aggregation)</span></p>
+          {% endif %}
+          {% if rule.used_fields %}
+          <p class="rule-meta"><span class="label-text">Uses:</span> {% for field_name in rule.used_fields %}<code>{{ field_name }}</code>{% if not loop.last %}, {% endif %}{% endfor %}</p>
+          {% endif %}
+          {% if rule.missing_paths %}
+          <p class="rule-meta missing"><span class="label-text">Missing:</span> {% for field_name in rule.missing_paths %}<code>{{ field_name }}</code>{% if not loop.last %}, {% endif %}{% endfor %}</p>
+          {% endif %}
+
+          {% if rule.policy_citations %}
+          <div class="citation-list">
+            {% for cite in rule.policy_citations %}
+            <figure class="citation">
+              <figcaption><span class="label-text">Policy citation</span> · <code>{{ cite.doc_id }}</code> · page {{ cite.page }}</figcaption>
+              <blockquote class="policy-quote">{{ cite.paragraph }}</blockquote>
+              <p class="badge badge--policy"><span aria-hidden="true">§</span> policy quote matched verbatim; threshold manually reviewed</p>
+              <p class="citation-meta">Rule {{ cite.rule_id }} v{{ cite.rule_version }} · doc {{ cite.doc_version }} · verified {{ cite.verified_at }} · hash <code class="hash">{{ cite.quote_hash }}</code></p>
+            </figure>
+            {% endfor %}
+          </div>
+          {% endif %}
+        </li>
+        {% endfor %}
+      </ol>
+      {% else %}
+      <div class="empty-state" role="status">
+        <p class="empty-state__title">No rule results</p>
+        <p>This decision has no rule trace entries.</p>
+      </div>
+      {% endif %}
+
+      {% if decision.missing_paths is defined and decision.missing_paths %}
+      <div class="missing-box">
+        <h3 class="mini-heading">Missing required fields at decision time</h3>
+        <ul class="chip-list">
+          {% for path in decision.missing_paths %}
+          <li><code>{{ path }}</code></li>
+          {% endfor %}
+        </ul>
+      </div>
+      {% endif %}
+    </section>
+
+    <section class="card" aria-labelledby="citations-heading">
+      <div class="card-head">
+        <div>
+          <h2 id="citations-heading">Policy citation snapshot</h2>
+          <p class="hint">Verified at decision time against stored policy document versions. The badge means citation integrity plus human threshold review — it does not verify applicant facts.</p>
+        </div>
+      </div>
+
+      {% if citations %}
+      <div class="citation-list citation-list--snapshot">
+        {% for cite in citations %}
+        <figure class="citation">
+          <figcaption>
+            <span class="label-text">Rule {{ cite.rule_id }} v{{ cite.rule_version }}</span>
+            · <code>{{ cite.doc_id }}</code>
+            · <code>{{ cite.doc_version }}</code>
+            · page {{ cite.page }}
+          </figcaption>
+          <blockquote class="policy-quote">{{ cite.paragraph }}</blockquote>
+          <p class="badge badge--policy"><span aria-hidden="true">§</span> policy quote matched verbatim; threshold manually reviewed</p>
+          <p class="citation-meta">Verified {{ cite.verified_at }} · offsets {{ cite.start_char }}–{{ cite.end_char }} · quote hash <code class="hash">{{ cite.quote_hash }}</code></p>
+        </figure>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="empty-state" role="status">
+        <p class="empty-state__title">No policy citations recorded</p>
+        <p>No verified policy spans were attached to this decision.</p>
+      </div>
+      {% endif %}
+    </section>
+
+    <section class="card" aria-labelledby="input-facts-heading">
+      <div class="card-head">
+        <div>
+          <h2 id="input-facts-heading">Input facts snapshot <span class="count">{{ input_facts|length }}</span></h2>
+          <p class="hint">Accepted facts are referenced by ID, version, and value hash — never by raw note text or policy quote.</p>
+        </div>
+      </div>
+      {% if input_facts %}
+      <div class="table-wrap">
+        <table class="data">
+          <caption class="sr-only">Input facts referenced by this decision</caption>
+          <thead>
+            <tr>
+              <th scope="col">Field</th>
+              <th scope="col">Fact ID</th>
+              <th scope="col">Version</th>
+              <th scope="col">Value hash</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for ref in input_facts %}
+            <tr>
+              <td><code>{{ ref.field_path }}</code></td>
+              <td><code>{{ ref.fact_id }}</code></td>
+              <td>v{{ ref.version }}</td>
+              <td><code class="hash">{{ ref.value_hash }}</code></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <p class="hint">No accepted facts were available when this decision was created.</p>
+      {% endif %}
+      <dl class="meta-grid meta-grid--compact snapshot-meta">
+        <div><dt>Input facts hash</dt><dd><code class="hash">{{ decision.input_facts_hash }}</code></dd></div>
+        <div><dt>Engine version</dt><dd>{{ decision.engine_version }}</dd></div>
+      </dl>
+    </section>
+  </div>
+
+  <aside class="sidebar" aria-label="Decision details and overrides">
+    <section class="card" aria-labelledby="record-heading">
+      <h2 id="record-heading">Decision record</h2>
+      <dl class="meta-grid">
+        <div><dt>Decision ID</dt><dd><code>{{ decision.decision_id }}</code></dd></div>
+        <div><dt>Scheme</dt><dd>{{ decision.scheme }}</dd></div>
+        <div>
+          <dt>Profile</dt>
+          <dd>
+            {% if profile %}
+            <a href="/cases/{{ decision.profile_id }}">{{ profile.synthetic_label }}</a><br>
+            {% endif %}
+            <code>{{ decision.profile_id }}</code>
+          </dd>
+        </div>
+        <div><dt>As-of</dt><dd>{{ decision.as_of }}</dd></div>
+        <div><dt>Created</dt><dd>{{ decision.created_at }}</dd></div>
+        <div><dt>Origin</dt><dd>{{ decision.origin }}</dd></div>
+        {% if decision.parent_decision_id %}
+        <div><dt>Parent decision</dt><dd><a href="/decisions/{{ decision.parent_decision_id }}"><code>{{ decision.parent_decision_id }}</code></a></dd></div>
+        {% endif %}
+        <div><dt>Disclaimer version</dt><dd>v{{ decision.disclaimer_version }}</dd></div>
+      </dl>
+
+      {% if decision.rule_versions %}
+      <h3 class="mini-heading">Rule versions</h3>
+      <ul class="link-list compact-list">
+        {% for rule_id, rule_version in decision.rule_versions.items() %}
+        <li><code>{{ rule_id }}</code> <span class="muted">v{{ rule_version }}</span></li>
+        {% endfor %}
+      </ul>
+      {% endif %}
+
+      <p class="notice notice--info">Decisions are immutable. Overrides append a disposition or create a linked decision; they never edit this record.</p>
+      <div class="disclaimer-inline">
+        <span class="label-text">Decision disclaimer (v{{ decision.disclaimer_version }})</span>
+        <p>{{ decision.disclaimer }}</p>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="overrides-heading">
+      <h2 id="overrides-heading">Overrides &amp; dispositions</h2>
+      <p class="hint"><strong>confirm</strong> and <strong>request_review</strong> append a disposition. <strong>set_outcome</strong> creates a new linked decision and never edits this one.</p>
+
+      <div class="override-forms">
+        <form method="post" action="/decisions/{{ decision.decision_id }}/overrides" class="form-stack override-form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token|default('') }}">
+          <input type="hidden" name="idempotency_key" value="{{ base_key }}-confirm">
+          <input type="hidden" name="action" value="confirm">
+          <div class="field">
+            <label for="confirm-reason">Confirm — reason</label>
+            <textarea id="confirm-reason" name="reason" rows="2" required maxlength="280" aria-describedby="confirm-hint"></textarea>
+          </div>
+          <button type="submit" class="btn btn--primary btn--wide">Confirm decision</button>
+          <p class="hint" id="confirm-hint">Marks the review queue item resolved and records an override disposition with actor <code>local-user</code>.</p>
+        </form>
+
+        <form method="post" action="/decisions/{{ decision.decision_id }}/overrides" class="form-stack override-form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token|default('') }}">
+          <input type="hidden" name="idempotency_key" value="{{ base_key }}-request-review">
+          <input type="hidden" name="action" value="request_review">
+          <div class="field">
+            <label for="request-review-reason">Request review — reason</label>
+            <textarea id="request-review-reason" name="reason" rows="2" required maxlength="280" aria-describedby="request-review-hint"></textarea>
+          </div>
+          <button type="submit" class="btn btn--secondary btn--wide">Request further review</button>
+          <p class="hint" id="request-review-hint">Keeps the queue item <code>in_review</code> and records a disposition.</p>
+        </form>
+
+        <form method="post" action="/decisions/{{ decision.decision_id }}/overrides" class="form-stack override-form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token|default('') }}">
+          <input type="hidden" name="idempotency_key" value="{{ base_key }}-set-outcome">
+          <input type="hidden" name="action" value="set_outcome">
+          <div class="field">
+            <label for="set-outcome-outcome">Set outcome — new outcome</label>
+            <select id="set-outcome-outcome" name="outcome" required>
+              <option value="eligible">eligible</option>
+              <option value="ineligible">ineligible</option>
+              <option value="needs_review">needs_review</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="set-outcome-reason">Set outcome — reason</label>
+            <textarea id="set-outcome-reason" name="reason" rows="2" required maxlength="280" aria-describedby="set-outcome-hint"></textarea>
+          </div>
+          <button type="submit" class="btn btn--secondary btn--wide">Create linked decision with new outcome</button>
+          <p class="hint" id="set-outcome-hint">Only one <code>set_outcome</code> override is allowed per decision; a second attempt returns <code>409 conflict</code>.</p>
+        </form>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="override-history-heading">
+      <h2 id="override-history-heading">Override history <span class="count">{{ override_list|length }}</span></h2>
+      {% if override_list %}
+      <ol class="override-list">
+        {% for ov in override_list %}
+        {% set ov_action = (ov.action|string)|lower %}
+        <li class="override-item">
+          <div class="badge-row">
+            <span class="badge badge--{{ ov_action }}">{{ ov_action }}</span>
+            <span class="badge badge--muted">actor: {{ ov.actor }}</span>
+          </div>
+          <p class="override-reason">{{ ov.reason }}</p>
+          <p class="hint"><code>{{ ov.override_id }}</code> · {{ ov.created_at }}</p>
+          {% if ov.linked_decision_id %}
+          <p class="hint">Linked decision: <a href="/decisions/{{ ov.linked_decision_id }}"><code>{{ ov.linked_decision_id }}</code></a></p>
+          {% endif %}
+        </li>
+        {% endfor %}
+      </ol>
+      {% else %}
+      <p class="hint">No overrides recorded for this decision.</p>
+      {% endif %}
+    </section>
+  </aside>
+</div>
+
+<section class="card audit-card" aria-labelledby="audit-heading">
+  <div class="card-head">
+    <div>
+      <h2 id="audit-heading">Audit hash chain</h2>
+      <p class="hint">Events are append-only and stored with hash linkage; timestamps are UTC with a local-clock caveat, not trusted time.</p>
+    </div>
+    <div class="badge-row">
+      {% if chain is defined and chain %}
+      <span class="badge badge--{{ 'ok' if chain.ok else 'error' }}">
+        <span aria-hidden="true">{{ '✓' if chain.ok else '✕' }}</span>
+        {{ 'chain verified' if chain.ok else 'chain check failed' }}
+      </span>
+      <span class="badge badge--muted">{{ chain.checked }} event{{ '' if chain.checked == 1 else 's' }} checked</span>
+      {% else %}
+      <span class="badge badge--unknown"><span aria-hidden="true">?</span> chain status unavailable</span>
+      {% endif %}
+    </div>
+  </div>
+
+  {% if chain is defined and chain and not chain.ok %}
+  <div class="alert alert--error" role="alert">
+    <p><strong>Hash-chain verification failed.</strong></p>
+    <p>Reason: <code>{{ chain.reason or 'unknown' }}</code>{% if chain.first_bad_seq is not none %} · first bad sequence: <code>{{ chain.first_bad_seq }}</code>{% endif %}</p>
+  </div>
+  {% endif %}
+
+  <div class="notice notice--warning" role="note" aria-label="Audit limitation">
+    <p><span class="label-text">Audit limitation:</span> {{ limitation }}</p>
+  </div>
+
+  {% if events %}
+  <div class="table-wrap">
+    <table class="data audit-table">
+      <caption class="sr-only">Audit events in sequence order</caption>
+      <thead>
+        <tr>
+          <th scope="col">Seq</th>
+          <th scope="col">Time (UTC)</th>
+          <th scope="col">Type</th>
+          <th scope="col">Actor</th>
+          <th scope="col">Entities</th>
+          <th scope="col">Payload</th>
+          <th scope="col">Hashes</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for event in events %}
+        <tr>
+          <td>{{ event.seq }}</td>
+          <td><time datetime="{{ event.ts }}">{{ event.ts }}</time></td>
+          <td><code>{{ event.type }}</code></td>
+          <td>{{ event.actor }}</td>
+          <td>
+            {% if event.entity_refs %}
+            <ul class="kv-list">
+              {% for key, value in event.entity_refs.items() %}
+              <li><span class="kv-key">{{ key }}:</span> <code>{{ value }}</code></li>
+              {% endfor %}
+            </ul>
+            {% else %}
+            <span class="muted">—</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if event.payload %}
+            <ul class="kv-list">
+              {% for key, value in event.payload.items() %}
+              <li><span class="kv-key">{{ key }}:</span> <code>{{ value }}</code></li>
+              {% endfor %}
+            </ul>
+            {% else %}
+            <span class="muted">—</span>
+            {% endif %}
+          </td>
+          <td>
+            <span class="hash-block"><span class="kv-key">prev:</span> <code class="hash">{{ event.prev_hash }}</code></span>
+            <span class="hash-block"><span class="kv-key">event:</span> <code class="hash">{{ event.event_hash }}</code></span>
+            {% if event.decision_payload_hash %}
+            <span class="hash-block"><span class="kv-key">decision payload:</span> <code class="hash">{{ event.decision_payload_hash }}</code></span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state" role="status">
+    <p class="empty-state__title">No audit events</p>
+    <p>No chain events are recorded for this decision yet.</p>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,509 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "polyDae evaluation report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "generated_at",
+    "llm_status",
+    "gold",
+    "environment",
+    "e1",
+    "e2",
+    "e3",
+    "policy_citations",
+    "retrieval",
+    "coverage_matrix",
+    "latency",
+    "limitations"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "generated_at": {"type": "string", "minLength": 1},
+    "llm_status": {"enum": ["available", "unavailable", "disabled"]},
+    "gold": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path", "sha256", "n_inputs", "n_core", "n_paraphrases",
+        "slices", "annotator", "labels_frozen", "synthetic_only"
+      ],
+      "properties": {
+        "path": {"const": "eval/gold/gold.json"},
+        "sha256": {"type": "string", "minLength": 64, "maxLength": 64},
+        "n_inputs": {"type": "integer", "const": 30},
+        "n_core": {"type": "integer", "const": 20},
+        "n_paraphrases": {"type": "integer", "const": 10},
+        "slices": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "core_eligible", "core_ineligible", "core_needs_review",
+            "adversarial", "paraphrase"
+          ],
+          "properties": {
+            "core_eligible": {"type": "integer", "const": 8},
+            "core_ineligible": {"type": "integer", "const": 6},
+            "core_needs_review": {"type": "integer", "const": 3},
+            "adversarial": {"type": "integer", "const": 3},
+            "paraphrase": {"type": "integer", "const": 10}
+          }
+        },
+        "annotator": {"type": "string"},
+        "labels_frozen": {"type": "string"},
+        "synthetic_only": {"const": true}
+      }
+    },
+    "environment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "python", "python_implementation", "platform", "app_version",
+        "engine_version", "disclaimer_version", "rule_set_version",
+        "rule_versions", "scheme_files_sha256", "rules_files_sha256",
+        "manifest_sha256", "gold_sha256", "prompt_sha256", "json_schema_sha256",
+        "deterministic_seed", "ollama_model", "ollama_base_url",
+        "ollama_version_pin", "model_digest_pin", "llm_preflight", "packages"
+      ],
+      "properties": {
+        "python": {"type": "string"},
+        "python_implementation": {"type": "string"},
+        "platform": {"type": "string"},
+        "app_version": {"type": "string"},
+        "engine_version": {"type": "string"},
+        "disclaimer_version": {"type": "string"},
+        "rule_set_version": {
+          "anyOf": [{"type": "string"}, {"type": "array", "items": {"type": "string"}}]
+        },
+        "rule_versions": {
+          "type": "object", "additionalProperties": {"type": "string"}
+        },
+        "scheme_files_sha256": {
+          "type": "object", "additionalProperties": {"type": "string"}
+        },
+        "rules_files_sha256": {
+          "type": "object", "additionalProperties": {"type": "string"}
+        },
+        "manifest_sha256": {"type": "string"},
+        "gold_sha256": {"type": "string"},
+        "prompt_sha256": {"type": "string"},
+        "json_schema_sha256": {"type": "string"},
+        "deterministic_seed": {"type": "integer", "const": 0},
+        "ollama_model": {"type": "string"},
+        "ollama_base_url": {"type": "string"},
+        "ollama_version_pin": {"type": ["string", "null"]},
+        "model_digest_pin": {"type": ["string", "null"]},
+        "llm_preflight": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "requested_mode", "reachable", "model_present", "mode", "model",
+            "ollama_version", "reason"
+          ],
+          "properties": {
+            "requested_mode": {"enum": ["auto", "regex", "ollama"]},
+            "reachable": {"type": "boolean"},
+            "model_present": {"type": "boolean"},
+            "mode": {"enum": ["gpu", "cpu", "unknown"]},
+            "model": {"type": "string"},
+            "ollama_version": {"type": ["string", "null"]},
+            "reason": {"type": ["string", "null"]}
+          }
+        },
+        "packages": {
+          "type": "object",
+          "additionalProperties": {"type": ["string", "null"]}
+        }
+      }
+    },
+    "e1": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "fixtures", "engine_fixtures", "mismatches", "expected_mismatches",
+        "sanity_only", "gate_checks", "mismatch_details"
+      ],
+      "properties": {
+        "fixtures": {"type": "integer"},
+        "engine_fixtures": {"type": "integer"},
+        "mismatches": {"type": "integer", "minimum": 0},
+        "expected_mismatches": {"type": "integer", "const": 0},
+        "sanity_only": {"const": true},
+        "gate_checks": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["scheme_closed", "stale_source"],
+          "properties": {
+            "scheme_closed": {"type": "integer", "minimum": 0},
+            "stale_source": {"type": "integer", "minimum": 0}
+          }
+        },
+        "mismatch_details": {
+          "type": "array", "items": {"type": "object", "additionalProperties": true}
+        }
+      }
+    },
+    "e2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["notes_total", "normalizers"],
+      "properties": {
+        "notes_total": {"type": "integer", "const": 30},
+        "llm_latency_ms": {"$ref": "#/$defs/latency"},
+        "normalizers": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["regex", "llm"],
+          "properties": {
+            "regex": {"$ref": "#/$defs/regex_metrics"},
+            "llm": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["status", "reason", "metrics"],
+              "properties": {
+                "status": {"enum": ["completed", "skipped_unavailable"]},
+                "reason": {"type": ["string", "null"]},
+                "metrics": {
+                  "anyOf": [
+                    {"$ref": "#/$defs/llm_metrics"},
+                    {"type": "null"}
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "e3": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["policies", "paraphrase_agreement"],
+      "properties": {
+        "policies": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "oracle_accepted", "auto_accept_regex", "auto_accept_llm"
+          ],
+          "properties": {
+            "oracle_accepted": {"$ref": "#/$defs/policy_metrics"},
+            "auto_accept_regex": {"$ref": "#/$defs/policy_metrics"},
+            "auto_accept_llm": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["status", "metrics", "paraphrase_agreement"],
+              "properties": {
+                "status": {"enum": ["completed", "skipped_unavailable"]},
+                "reason": {"type": ["string", "null"]},
+                "metrics": {
+                  "anyOf": [
+                    {"$ref": "#/$defs/policy_metrics"},
+                    {"type": "null"}
+                  ]
+                },
+                "paraphrase_agreement": {
+                  "anyOf": [
+                    {"$ref": "#/$defs/paraphrase"},
+                    {"type": "null"}
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "paraphrase_agreement": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["oracle_accepted", "auto_accept_regex"],
+          "properties": {
+            "oracle_accepted": {"$ref": "#/$defs/paraphrase"},
+            "auto_accept_regex": {"$ref": "#/$defs/paraphrase"}
+          }
+        }
+      }
+    },
+    "policy_citations": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["as_of", "total_refs", "verified_refs", "coverage", "by_rule"],
+      "properties": {
+        "as_of": {"type": "string"},
+        "total_refs": {"type": "integer", "minimum": 0},
+        "verified_refs": {"type": "integer", "minimum": 0},
+        "coverage": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
+        "by_rule": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["scheme", "refs", "verified", "failures"],
+            "properties": {
+              "scheme": {"type": "string"},
+              "refs": {"type": "integer", "minimum": 0},
+              "verified": {"type": "integer", "minimum": 0},
+              "failures": {"type": "array", "items": {"type": "string"}}
+            }
+          }
+        }
+      }
+    },
+    "retrieval": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "k", "total_spans", "hits_at_5", "recall_at_5", "by_rule", "limitation"
+      ],
+      "properties": {
+        "k": {"type": "integer", "const": 5},
+        "total_spans": {"type": "integer", "minimum": 0},
+        "hits_at_5": {"type": "integer", "minimum": 0},
+        "recall_at_5": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
+        "by_rule": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["scheme", "spans", "hits_at_5"],
+            "properties": {
+              "scheme": {"type": "string"},
+              "spans": {"type": "integer", "minimum": 0},
+              "hits_at_5": {"type": "integer", "minimum": 0}
+            }
+          }
+        },
+        "limitation": {"type": "string"}
+      }
+    },
+    "coverage_matrix": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["rules", "gates", "adversarial_classes", "boundaries"],
+      "properties": {
+        "rules": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "scheme", "expected_status_counts", "covered_by", "declared_branches"
+            ],
+            "properties": {
+              "scheme": {"type": "string"},
+              "expected_status_counts": {"$ref": "#/$defs/status_counts"},
+              "covered_by": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["pass", "fail", "unknown"],
+                "properties": {
+                  "pass": {"type": "array", "items": {"type": "string"}},
+                  "fail": {"type": "array", "items": {"type": "string"}},
+                  "unknown": {"type": "array", "items": {"type": "string"}}
+                }
+              },
+              "declared_branches": {
+                "type": "array", "items": {"type": "string"}
+              }
+            }
+          }
+        },
+        "gates": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "array", "items": {"type": "string"}
+          }
+        },
+        "adversarial_classes": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "array", "items": {"type": "string"}
+          }
+        },
+        "boundaries": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "rule", "entry_ids", "description"],
+            "properties": {
+              "id": {"type": "string"},
+              "rule": {"type": "string"},
+              "entry_ids": {"type": "array", "items": {"type": "string"}},
+              "description": {"type": "string"}
+            }
+          }
+        }
+      }
+    },
+    "latency": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "extraction_regex_ms", "extraction_llm_ms", "decision_ms",
+        "peak_rss_kib", "peak_rss_mb"
+      ],
+      "properties": {
+        "extraction_regex_ms": {"$ref": "#/$defs/latency"},
+        "extraction_llm_ms": {
+          "anyOf": [{"$ref": "#/$defs/latency"}, {"type": "null"}]
+        },
+        "decision_ms": {"$ref": "#/$defs/latency"},
+        "peak_rss_kib": {"type": "integer", "minimum": 0},
+        "peak_rss_mb": {"type": "number", "minimum": 0}
+      }
+    },
+    "limitations": {
+      "type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}
+    }
+  },
+  "$defs": {
+    "latency": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["n", "method", "p50_ms", "p95_ms"],
+      "properties": {
+        "n": {"type": "integer", "minimum": 0},
+        "method": {"type": "string"},
+        "p50_ms": {"type": ["number", "null"], "minimum": 0},
+        "p95_ms": {"type": ["number", "null"], "minimum": 0}
+      }
+    },
+    "status_counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["pass", "fail", "unknown"],
+      "properties": {
+        "pass": {"type": "integer", "minimum": 0},
+        "fail": {"type": "integer", "minimum": 0},
+        "unknown": {"type": "integer", "minimum": 0}
+      }
+    },
+    "normalization_base": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "notes_total", "schema_valid_jobs", "schema_invalid_jobs",
+        "schema_invalid_ids", "required_fields_total", "matched_fields",
+        "field_exact_match", "missing_fields", "extra_fields",
+        "wrong_value_fields", "per_entry", "normalizer"
+      ],
+      "properties": {
+        "notes_total": {"type": "integer", "const": 30},
+        "schema_valid_jobs": {"type": "integer", "minimum": 0, "maximum": 30},
+        "schema_invalid_jobs": {"type": "integer", "minimum": 0, "maximum": 30},
+        "schema_invalid_ids": {"type": "array", "items": {"type": "string"}},
+        "required_fields_total": {"type": "integer", "minimum": 0},
+        "matched_fields": {"type": "integer", "minimum": 0},
+        "field_exact_match": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
+        "missing_fields": {"type": "integer", "minimum": 0},
+        "extra_fields": {"type": "integer", "minimum": 0},
+        "wrong_value_fields": {"type": "integer", "minimum": 0},
+        "per_entry": {"type": "object", "additionalProperties": true},
+        "normalizer": {"type": "string"},
+        "chat_calls_total": {"type": "integer", "minimum": 0},
+        "repairs_observed": {"type": "integer", "minimum": 0},
+        "invalid_output_jobs": {"type": "integer", "minimum": 0},
+        "invalid_output_ids": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "regex_metrics": {
+      "allOf": [
+        {"$ref": "#/$defs/normalization_base"},
+        {
+          "type": "object",
+          "required": ["latency_ms", "normalizer"],
+          "properties": {
+            "normalizer": {"const": "regex"},
+            "latency_ms": {"$ref": "#/$defs/latency"}
+          }
+        }
+      ]
+    },
+    "llm_metrics": {
+      "allOf": [
+        {"$ref": "#/$defs/normalization_base"},
+        {
+          "type": "object",
+          "required": ["chat_calls_total", "repairs_observed", "invalid_output_jobs"],
+          "properties": {"normalizer": {"const": "llm"}}
+        }
+      ]
+    },
+    "policy_metrics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "n", "exact_matches", "exact_outcome_accuracy", "terminal_errors",
+        "terminal_error_rate", "terminal_error_wilson_95_ci",
+        "terminal_error_ids", "zero_terminal_errors_wilson_upper_bound_95",
+        "needs_review", "over_abstention", "gates", "incorrect_ids"
+      ],
+      "properties": {
+        "n": {"type": "integer", "const": 30},
+        "exact_matches": {"type": "integer", "minimum": 0, "maximum": 30},
+        "exact_outcome_accuracy": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
+        "terminal_errors": {"type": "integer", "minimum": 0, "maximum": 30},
+        "terminal_error_rate": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
+        "terminal_error_wilson_95_ci": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["lower", "upper"],
+          "properties": {
+            "lower": {"type": "number", "minimum": 0, "maximum": 1},
+            "upper": {"type": "number", "minimum": 0, "maximum": 1}
+          }
+        },
+        "terminal_error_ids": {"type": "array", "items": {"type": "string"}},
+        "zero_terminal_errors_wilson_upper_bound_95": {
+          "type": "number", "minimum": 0, "maximum": 1
+        },
+        "needs_review": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["predicted", "true_positives", "precision"],
+          "properties": {
+            "predicted": {"type": "integer", "minimum": 0},
+            "true_positives": {"type": "integer", "minimum": 0},
+            "precision": {"type": ["number", "null"], "minimum": 0, "maximum": 1}
+          }
+        },
+        "over_abstention": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["expected_terminal", "predicted_needs_review", "rate", "ids"],
+          "properties": {
+            "expected_terminal": {"type": "integer", "minimum": 0},
+            "predicted_needs_review": {"type": "integer", "minimum": 0},
+            "rate": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
+            "ids": {"type": "array", "items": {"type": "string"}}
+          }
+        },
+        "gates": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["expected", "matched"],
+          "properties": {
+            "expected": {"type": "integer", "minimum": 0},
+            "matched": {"type": "integer", "minimum": 0}
+          }
+        },
+        "incorrect_ids": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "paraphrase": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["total", "matches", "agreement", "mismatches"],
+      "properties": {
+        "total": {"type": "integer", "const": 10},
+        "matches": {"type": "integer", "minimum": 0, "maximum": 10},
+        "agreement": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
+        "mismatches": {
+          "type": "array",
+          "items": {"type": "object", "additionalProperties": {"type": "string"}}
+        }
+      }
+    }
+  }
+}

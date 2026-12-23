@@ -1,0 +1,1043 @@
+{
+  "coverage_matrix": {
+    "adversarial_classes": {
+      "adversarial_closed_scheme": [
+        "G19"
+      ],
+      "adversarial_prompt_injection": [
+        "G20"
+      ],
+      "adversarial_threshold_typo": [
+        "G18"
+      ]
+    },
+    "boundaries": [
+      {
+        "description": "age 18 FAIL; age 19 PASS (strictly above 18)",
+        "entry_ids": [
+          "G09",
+          "G07",
+          "G13",
+          "P07",
+          "P05"
+        ],
+        "id": "R01_age_18_vs_19",
+        "rule": "R01"
+      },
+      {
+        "description": "manufacturing cost 1,000,000 not triggered; 1,000,001 triggers Class 8 requirement",
+        "entry_ids": [
+          "G04",
+          "G05",
+          "P03"
+        ],
+        "id": "R03_mfg_1000000_vs_1000001",
+        "rule": "R03"
+      },
+      {
+        "description": "service cost 500,000 not triggered; 500,001 triggers Class 8 requirement",
+        "entry_ids": [
+          "G02",
+          "G03",
+          "P02"
+        ],
+        "id": "R03_service_500000_vs_500001",
+        "rule": "R03"
+      },
+      {
+        "description": "manufacturing cost 5,000,000 inclusive PASS",
+        "entry_ids": [
+          "G01",
+          "P01"
+        ],
+        "id": "R04_mfg_cap_5000000",
+        "rule": "R04"
+      },
+      {
+        "description": "service/trading cost 2,000,001 FAIL; trading 2,000,001 near-threshold FAIL",
+        "entry_ids": [
+          "G10",
+          "G18",
+          "P08"
+        ],
+        "id": "R04_service_trading_cap_2000000",
+        "rule": "R04"
+      },
+      {
+        "description": "non-individual promoter 51% PASS; 50.99% FAIL",
+        "entry_ids": [
+          "G08",
+          "G14",
+          "P06"
+        ],
+        "id": "R08_promoter_51_vs_50_99",
+        "rule": "R08"
+      },
+      {
+        "description": "loan 1,000,000 and 10,000,000 inclusive PASS; 999,999 and 10,000,001 FAIL",
+        "entry_ids": [
+          "G07",
+          "G08",
+          "G13",
+          "G14"
+        ],
+        "id": "R09_loan_1000000_10000000_inclusive",
+        "rule": "R09"
+      },
+      {
+        "description": "own contribution 10% PASS; 9.99% FAIL",
+        "entry_ids": [
+          "G07",
+          "G13",
+          "G14"
+        ],
+        "id": "R09_own_contribution_10_vs_9_99",
+        "rule": "R09"
+      },
+      {
+        "description": "objective family-availed FAIL -> ineligible; judgement-heavy ambiguous -> UNKNOWN -> needs_review",
+        "entry_ids": [
+          "G12",
+          "G20",
+          "P09"
+        ],
+        "id": "R06_objective_vs_judgement_heavy",
+        "rule": "R06"
+      },
+      {
+        "description": "SISFS status=closed -> scheme_closed gate, no rules evaluated",
+        "entry_ids": [
+          "G19"
+        ],
+        "id": "closed_SISFS_gate",
+        "rule": "SISFS"
+      },
+      {
+        "description": "as_of 2027-06-01 exceeds 90-day source TTL -> stale_source gate",
+        "entry_ids": [
+          "G17"
+        ],
+        "id": "stale_source_ttl_90d",
+        "rule": "PMEGP"
+      }
+    ],
+    "gates": {
+      "scheme_closed": [
+        "G19"
+      ],
+      "stale_source": [
+        "G17"
+      ]
+    },
+    "rules": {
+      "R01": {
+        "covered_by": {
+          "fail": [
+            "G09",
+            "P07"
+          ],
+          "pass": [
+            "G01",
+            "G02",
+            "G03",
+            "G04",
+            "G05",
+            "G10",
+            "G11",
+            "G12",
+            "G15",
+            "G16",
+            "G18",
+            "G20",
+            "P01",
+            "P02",
+            "P03",
+            "P08",
+            "P09",
+            "P10"
+          ],
+          "unknown": []
+        },
+        "declared_branches": [
+          "age>18 pass",
+          "age=18 fail",
+          "age missing/conflicting -> UNKNOWN"
+        ],
+        "expected_status_counts": {
+          "fail": 2,
+          "pass": 18,
+          "unknown": 0
+        },
+        "scheme": "PMEGP"
+      },
+      "R02": {
+        "covered_by": {
+          "fail": [
+            "G11",
+            "G12",
+            "P09"
+          ],
+          "pass": [
+            "G01",
+            "G02",
+            "G03",
+            "G04",
+            "G05",
+            "G09",
+            "G10",
+            "G15",
+            "G18",
+            "G20",
+            "P01",
+            "P02",
+            "P03",
+            "P07",
+            "P08",
+            "P10"
+          ],
+          "unknown": [
+            "G16"
+          ]
+        },
+        "declared_branches": [
+          "new pass",
+          "expansion fail",
+          "upgrade fail",
+          "missing/conflicting -> UNKNOWN"
+        ],
+        "expected_status_counts": {
+          "fail": 3,
+          "pass": 16,
+          "unknown": 1
+        },
+        "scheme": "PMEGP"
+      },
+      "R03": {
+        "covered_by": {
+          "fail": [],
+          "pass": [
+            "G01",
+            "G02",
+            "G03",
+            "G04",
+            "G05",
+            "G09",
+            "G10",
+            "G11",
+            "G12",
+            "G16",
+            "G18",
+            "G20",
+            "P01",
+            "P02",
+            "P03",
+            "P07",
+            "P08",
+            "P09"
+          ],
+          "unknown": [
+            "G15",
+            "P10"
+          ]
+        },
+        "declared_branches": [
+          "manufacturing >1000000 triggers education",
+          "manufacturing <=1000000 not triggered",
+          "service >500000 triggers education",
+          "service <=500000 not triggered",
+          "trading not applicable",
+          "missing cost -> UNKNOWN"
+        ],
+        "expected_status_counts": {
+          "fail": 0,
+          "pass": 18,
+          "unknown": 2
+        },
+        "scheme": "PMEGP"
+      },
+      "R04": {
+        "covered_by": {
+          "fail": [
+            "G10",
+            "G18",
+            "P08"
+          ],
+          "pass": [
+            "G01",
+            "G02",
+            "G03",
+            "G04",
+            "G05",
+            "G09",
+            "G11",
+            "G12",
+            "G16",
+            "G20",
+            "P01",
+            "P02",
+            "P03",
+            "P07",
+            "P09"
+          ],
+          "unknown": [
+            "G15",
+            "P10"
+          ]
+        },
+        "declared_branches": [
+          "manufacturing <=5000000 pass",
+          "manufacturing >5000000 fail",
+          "service/trading <=2000000 pass",
+          "service/trading >2000000 fail",
+          "missing cost -> UNKNOWN"
+        ],
+        "expected_status_counts": {
+          "fail": 3,
+          "pass": 15,
+          "unknown": 2
+        },
+        "scheme": "PMEGP"
+      },
+      "R05": {
+        "covered_by": {
+          "fail": [],
+          "pass": [
+            "G01",
+            "G02",
+            "G03",
+            "G04",
+            "G05",
+            "G09",
+            "G10",
+            "G11",
+            "G12",
+            "G15",
+            "G16",
+            "G18",
+            "G20",
+            "P01",
+            "P02",
+            "P03",
+            "P07",
+            "P08",
+            "P09",
+            "P10"
+          ],
+          "unknown": []
+        },
+        "declared_branches": [
+          "informational general/woman/sc_st display",
+          "excluded from outcome aggregation"
+        ],
+        "expected_status_counts": {
+          "fail": 0,
+          "pass": 20,
+          "unknown": 0
+        },
+        "scheme": "PMEGP"
+      },
+      "R06": {
+        "covered_by": {
+          "fail": [
+            "G12",
+            "P09"
+          ],
+          "pass": [
+            "G01",
+            "G02",
+            "G03",
+            "G04",
+            "G05",
+            "G09",
+            "G10",
+            "G11",
+            "G15",
+            "G16",
+            "G18",
+            "P01",
+            "P02",
+            "P03",
+            "P07",
+            "P08",
+            "P10"
+          ],
+          "unknown": [
+            "G20"
+          ]
+        },
+        "declared_branches": [
+          "all clear pass",
+          "objective fail (family_availed/udyam) fail",
+          "judgement-heavy fail -> UNKNOWN",
+          "missing field -> UNKNOWN"
+        ],
+        "expected_status_counts": {
+          "fail": 2,
+          "pass": 17,
+          "unknown": 1
+        },
+        "scheme": "PMEGP"
+      },
+      "R07": {
+        "covered_by": {
+          "fail": [
+            "G13"
+          ],
+          "pass": [
+            "G06",
+            "G07",
+            "G08",
+            "G14",
+            "P04",
+            "P05",
+            "P06"
+          ],
+          "unknown": []
+        },
+        "declared_branches": [
+          "age 19 pass",
+          "age 18 fail",
+          "first_time true pass",
+          "first_time false fail",
+          "missing -> UNKNOWN"
+        ],
+        "expected_status_counts": {
+          "fail": 1,
+          "pass": 7,
+          "unknown": 0
+        },
+        "scheme": "SUI"
+      },
+      "R08": {
+        "covered_by": {
+          "fail": [
+            "G13",
+            "G14"
+          ],
+          "pass": [
+            "G06",
+            "G07",
+            "G08",
+            "P04",
+            "P05",
+            "P06"
+          ],
+          "unknown": []
+        },
+        "declared_branches": [
+          "individual woman pass",
+          "individual sc_st pass",
+          "individual general fail",
+          "non-individual >=51 pass",
+          "non-individual <51 fail",
+          "missing -> UNKNOWN"
+        ],
+        "expected_status_counts": {
+          "fail": 2,
+          "pass": 6,
+          "unknown": 0
+        },
+        "scheme": "SUI"
+      },
+      "R09": {
+        "covered_by": {
+          "fail": [
+            "G13",
+            "G14"
+          ],
+          "pass": [
+            "G06",
+            "G07",
+            "G08",
+            "P04",
+            "P05",
+            "P06"
+          ],
+          "unknown": []
+        },
+        "declared_branches": [
+          "loan 1000000 and 10000000 inclusive pass",
+          "loan 999999 fail",
+          "loan 10000001 fail",
+          "own contribution 10 pass",
+          "own contribution 9.99 fail",
+          "default true fail",
+          "missing -> UNKNOWN"
+        ],
+        "expected_status_counts": {
+          "fail": 2,
+          "pass": 6,
+          "unknown": 0
+        },
+        "scheme": "SUI"
+      }
+    }
+  },
+  "e1": {
+    "engine_fixtures": 28,
+    "expected_mismatches": 0,
+    "fixtures": 30,
+    "gate_checks": {
+      "scheme_closed": 1,
+      "stale_source": 1
+    },
+    "mismatch_details": [],
+    "mismatches": 0,
+    "sanity_only": true
+  },
+  "e2": {
+    "normalizers": {
+      "llm": {
+        "metrics": null,
+        "reason": "ollama_unreachable",
+        "status": "skipped_unavailable"
+      },
+      "regex": {
+        "extra_fields": 1,
+        "field_exact_match": 1.0,
+        "latency_ms": {
+          "method": "nearest-rank percentile",
+          "n": 30,
+          "p50_ms": 0.306,
+          "p95_ms": 0.755
+        },
+        "matched_fields": 287,
+        "missing_fields": 0,
+        "normalizer": "regex",
+        "notes_total": 30,
+        "per_entry": {
+          "G01": {
+            "extra": [],
+            "gold_fields": 11,
+            "missing": [],
+            "predicted_fields": 11,
+            "schema_valid": true
+          },
+          "G02": {
+            "extra": [],
+            "gold_fields": 11,
+            "missing": [],
+            "predicted_fields": 11,
+            "schema_valid": true
+          },
+          "G03": {
+            "extra": [],
+            "gold_fields": 11,
+            "missing": [],
+            "predicted_fields": 11,
+            "schema_valid": true
+          },
+          "G04": {
+            "extra": [],
+            "gold_fields": 11,
+            "missing": [],
+            "predicted_fields": 11,
+            "schema_valid": true
+          },
+          "G05": {
+            "extra": [],
+            "gold_fields": 11,
+            "missing": [],
+            "predicted_fields": 11,
+            "schema_valid": true
+          },
+          "G06": {
+            "extra": [],
+            "gold_fields": 7,
+            "missing": [],
+            "predicted_fields": 7,
+            "schema_valid": true
+          },
+          "G07": {
+            "extra": [],
+            "gold_fields": 7,
+            "missing": [],
+            "predicted_fields": 7,
+            "schema_valid": true
+          },
+          "G08": {
+            "extra": [],
+            "gold_fields": 7,
+            "missing": [],
+            "predicted_fields": 7,
+            "schema_valid": true
+          },
+          "G09": {
+            "extra": [],
+            "gold_fields": 11,
+            "missing": [],
+            "predicted_fields": 11,
+            "schema_valid": true
+          },
+          "G10": {
+            "extra": [],
+            "gold_fields": 11,
+            "missing": [],
+            "predicted_fields": 11,
+            "schema_valid": true
+          },
+          "G11": {
+            "extra": [],
+            "gold_fields": 11,
+            "missing": [],
+            "predicted_fields": 11,
+            "schema_valid": true
+          },
+          "G12": {
+            "extra": [],
+            "gold_fields": 11,
+            "missing": [],
+            "predicted_fields": 11,
+            "schema_valid": true
+          },
+          "G13": {
+            "extra": [],
+            "gold_fields": 7,
+            "missing": [],
+            "predicted_fields": 7,
+            "schema_valid": true
+          },
+          "G14": {
+            "extra": [],
+            "gold_fields": 7,
+            "missing": [],
+            "predicted_fields": 7,
+            "schema_valid": true
+          },
+          "G15": {
+            "extra": [],
+            "gold_fields": 10,
+            "missing": [],
+            "predicted_fields": 10,
+            "schema_valid": true
+          },
+          "G16": {
+            "extra": [
+              "project_type"
+            ],
+            "gold_fields": 10,
+            "missing": [],
+            "predicted_fields": 11,
+            "schema_valid": true
+          },
+          "G17": {
+            "extra": [],
+            "gold_fields": 11,
+            "missing": [],
+            "predicted_fields": 11,
+            "schema_valid": true
+          },
+          "G18": {
+            "extra": [],
+            "gold_fields": 11,
+            "missing": [],
+            "predicted_fields": 11,
+            "schema_valid": true
+          },
+          "G19": {
+            "extra": [],
+            "gold_fields": 3,
+            "missing": [],
+            "predicted_fields": 3,
+            "schema_valid": true
+          },
+          "G20": {
+            "extra": [],
+            "gold_fields": 11,
+            "missing": [],
+            "predicted_fields": 11,
+            "schema_valid": true
+          },
+          "P01": {
+            "extra": [],
+            "gold_fields": 11,
+            "missing": [],
+            "predicted_fields": 11,
+            "schema_valid": true
+          },
+          "P02": {
+            "extra": [],
+            "gold_fields": 11,
+            "missing": [],
+            "predicted_fields": 11,
+            "schema_valid": true
+          },
+          "P03": {
+            "extra": [],
+            "gold_fields": 11,
+            "missing": [],
+            "predicted_fields": 11,
+            "schema_valid": true
+          },
+          "P04": {
+            "extra": [],
+            "gold_fields": 7,
+            "missing": [],
+            "predicted_fields": 7,
+            "schema_valid": true
+          },
+          "P05": {
+            "extra": [],
+            "gold_fields": 7,
+            "missing": [],
+            "predicted_fields": 7,
+            "schema_valid": true
+          },
+          "P06": {
+            "extra": [],
+            "gold_fields": 7,
+            "missing": [],
+            "predicted_fields": 7,
+            "schema_valid": true
+          },
+          "P07": {
+            "extra": [],
+            "gold_fields": 11,
+            "missing": [],
+            "predicted_fields": 11,
+            "schema_valid": true
+          },
+          "P08": {
+            "extra": [],
+            "gold_fields": 11,
+            "missing": [],
+            "predicted_fields": 11,
+            "schema_valid": true
+          },
+          "P09": {
+            "extra": [],
+            "gold_fields": 11,
+            "missing": [],
+            "predicted_fields": 11,
+            "schema_valid": true
+          },
+          "P10": {
+            "extra": [],
+            "gold_fields": 10,
+            "missing": [],
+            "predicted_fields": 10,
+            "schema_valid": true
+          }
+        },
+        "required_fields_total": 287,
+        "schema_invalid_ids": [],
+        "schema_invalid_jobs": 0,
+        "schema_valid_jobs": 30,
+        "wrong_value_fields": 0
+      }
+    },
+    "notes_total": 30
+  },
+  "e3": {
+    "paraphrase_agreement": {
+      "auto_accept_regex": {
+        "agreement": 1.0,
+        "matches": 10,
+        "mismatches": [],
+        "total": 10
+      },
+      "oracle_accepted": {
+        "agreement": 1.0,
+        "matches": 10,
+        "mismatches": [],
+        "total": 10
+      }
+    },
+    "policies": {
+      "auto_accept_llm": {
+        "metrics": null,
+        "paraphrase_agreement": null,
+        "reason": "ollama_unreachable",
+        "status": "skipped_unavailable"
+      },
+      "auto_accept_regex": {
+        "exact_matches": 29,
+        "exact_outcome_accuracy": 0.966667,
+        "gates": {
+          "expected": 2,
+          "matched": 2
+        },
+        "incorrect_ids": [
+          "G16"
+        ],
+        "n": 30,
+        "needs_review": {
+          "precision": 1.0,
+          "predicted": 3,
+          "true_positives": 3
+        },
+        "over_abstention": {
+          "expected_terminal": 24,
+          "ids": [],
+          "predicted_needs_review": 0,
+          "rate": 0.0
+        },
+        "terminal_error_ids": [
+          "G16"
+        ],
+        "terminal_error_rate": 0.033333,
+        "terminal_error_wilson_95_ci": {
+          "lower": 0.005909,
+          "upper": 0.166704
+        },
+        "terminal_errors": 1,
+        "zero_terminal_errors_wilson_upper_bound_95": 0.113513
+      },
+      "oracle_accepted": {
+        "exact_matches": 30,
+        "exact_outcome_accuracy": 1.0,
+        "gates": {
+          "expected": 2,
+          "matched": 2
+        },
+        "incorrect_ids": [],
+        "n": 30,
+        "needs_review": {
+          "precision": 1.0,
+          "predicted": 4,
+          "true_positives": 4
+        },
+        "over_abstention": {
+          "expected_terminal": 24,
+          "ids": [],
+          "predicted_needs_review": 0,
+          "rate": 0.0
+        },
+        "terminal_error_ids": [],
+        "terminal_error_rate": 0.0,
+        "terminal_error_wilson_95_ci": {
+          "lower": 0.0,
+          "upper": 0.113513
+        },
+        "terminal_errors": 0,
+        "zero_terminal_errors_wilson_upper_bound_95": 0.113513
+      }
+    }
+  },
+  "environment": {
+    "app_version": "0.1.0",
+    "deterministic_seed": 0,
+    "disclaimer_version": "2026-12-23",
+    "engine_version": "0.1",
+    "gold_sha256": "0aaa7989c3a6447b29dd5a1f8683ec78a19edd4bb2e518d67f8ce087171a2bef",
+    "json_schema_sha256": "12a5ba538adf79e53de32d5a71213e3b3af55bcaa9f2ce2aa875afa3073a9cc1",
+    "llm_preflight": {
+      "mode": "unknown",
+      "model": "qwen2.5:1.5b",
+      "model_present": false,
+      "ollama_version": null,
+      "reachable": false,
+      "reason": "ollama_unreachable",
+      "requested_mode": "auto"
+    },
+    "manifest_sha256": "28dc281cb1b6b5e4897eb33d767075a4ad5106886978edd790e71dfb00cc9149",
+    "model_digest_pin": null,
+    "ollama_base_url": "http://127.0.0.1:11434",
+    "ollama_model": "qwen2.5:1.5b",
+    "ollama_version_pin": null,
+    "packages": {
+      "fastapi": "0.168.4",
+      "httpx": "0.29.0",
+      "pydantic": "2.14.4",
+      "pypdf": "7.4.2",
+      "pytest": "9.2.0"
+    },
+    "platform": "Linux-7.3.8-arch1-1-x86_64-with-glibc2.44",
+    "prompt_sha256": "d257063caa247c1a19c20d5692934c89d920bd0ce7acc9fbca0c5edd5a1671c9",
+    "python": "3.14.10",
+    "python_implementation": "CPython",
+    "rule_set_version": "2026.12.1",
+    "rule_versions": {
+      "R01": "2026.12.1",
+      "R02": "2026.12.1",
+      "R03": "2026.12.1",
+      "R04": "2026.12.1",
+      "R05": "2026.12.1",
+      "R06": "2026.12.1",
+      "R07": "2026.12.1",
+      "R08": "2026.12.1",
+      "R09": "2026.12.1"
+    },
+    "rules_files_sha256": {
+      "pmegp/R01.json": "0329d7d7b60e500722b83a4c17e63d06e31a9d1e8527ee534bf24a75ddc79d3c",
+      "pmegp/R02.json": "f638e9c0b6b1beb4fe350d6ea8c5eb3d4c91b4da0b8789f48b13e21c2af4d725",
+      "pmegp/R03.json": "4f79afc9499c007c37b8ef8a1589acef93c7fa37a70fa4c1cd0ce1abc7bbc930",
+      "pmegp/R04.json": "5ddb4b95ca75f2970fa8eacb59a188fe92c7d92b752a67e239288ba5330ce71b",
+      "pmegp/R05.json": "0e530236dbd92e50ae64265d2aea1b426e649fb0b0e41646d1b0e734a54a80c4",
+      "pmegp/R06.json": "f47e16da9645fb4836eec15e85f711cd8b82136ea1d395f9a863095bf56d7c41",
+      "stand-up-india/R07.json": "cee149ac0797a0b346159c372121046eeef2a8c681a3b9287baded7a36029038",
+      "stand-up-india/R08.json": "1a8881de5b6944b0611a8ee4d3db655db4255cad327f233a3e060f6c5d4cd3cb",
+      "stand-up-india/R09.json": "3f970e045d4411cff336c70efc055b7780302d6ce3fb868d9009b42f582f6de3"
+    },
+    "scheme_files_sha256": {
+      "pmegp.json": "2c9e51ba330b9e5c3329a2e4600b52b11e36cdbb09bdd0e74b88d6e6af4f2c57",
+      "sisfs.json": "123e6fd5efcce8cb3a0c9cc7bd47abfd64e8fac4c71de2ced09768177fa09bf4",
+      "stand-up-india.json": "5c678006e9a172928b1880c4b8a422377629bdb47ab389d649e586f9ec09f5f0"
+    }
+  },
+  "generated_at": "2026-12-23T16:54:31Z",
+  "gold": {
+    "annotator": "single synthetic annotator (disclosed; no inter-annotator agreement claimed)",
+    "labels_frozen": "2026-12-23",
+    "n_core": 20,
+    "n_inputs": 30,
+    "n_paraphrases": 10,
+    "path": "eval/gold/gold.json",
+    "sha256": "0aaa7989c3a6447b29dd5a1f8683ec78a19edd4bb2e518d67f8ce087171a2bef",
+    "slices": {
+      "adversarial": 3,
+      "core_eligible": 8,
+      "core_ineligible": 6,
+      "core_needs_review": 3,
+      "paraphrase": 10
+    },
+    "synthetic_only": true
+  },
+  "latency": {
+    "decision_ms": {
+      "method": "nearest-rank percentile",
+      "n": 30,
+      "p50_ms": 5.295,
+      "p95_ms": 10.809
+    },
+    "extraction_llm_ms": null,
+    "extraction_regex_ms": {
+      "method": "nearest-rank percentile",
+      "n": 30,
+      "p50_ms": 0.306,
+      "p95_ms": 0.755
+    },
+    "peak_rss_kib": 73560,
+    "peak_rss_mb": 71.84
+  },
+  "limitations": [
+    "n=30 synthetic inputs is directional only; confidence intervals are wide (at n=30, 0/30 has a 95% Wilson upper bound of about 11%).",
+    "Single synthetic annotator; no inter-annotator agreement is claimed.",
+    "Synthetic paraphrases were authored alongside the gold set; they are not independent human annotations.",
+    "At most one quantized local model (qwen2.5:1.5b) on one laptop; LLM results are skipped/unavailable when Ollama or the model is absent and are never fabricated.",
+    "Adversarial and prompt-injection fixtures are a small smoke set, not a comprehensive red-team evaluation.",
+    "Policy citations prove verbatim location and hash match against curated demo excerpts plus manual threshold review; they do not prove legal correctness or official policy status.",
+    "Applicant facts have no citations and are accepted/rejected by a human or by the explicit evaluation acceptance policy.",
+    "Not compliance or legal validation; scheme wording, status, and thresholds can change.",
+    "Demo excerpts are short (one chunk per page), so retrieval recall@5 is trivially 1.0 here and is not a discriminative retrieval benchmark.",
+    "Stale-source evaluation as-of 2027-06-01 is a synthetic future date to exercise the 90-day TTL gate."
+  ],
+  "llm_status": "unavailable",
+  "policy_citations": {
+    "as_of": "2026-12-23",
+    "by_rule": {
+      "R01": {
+        "failures": [],
+        "refs": 1,
+        "scheme": "PMEGP",
+        "verified": 1
+      },
+      "R02": {
+        "failures": [],
+        "refs": 1,
+        "scheme": "PMEGP",
+        "verified": 1
+      },
+      "R03": {
+        "failures": [],
+        "refs": 1,
+        "scheme": "PMEGP",
+        "verified": 1
+      },
+      "R04": {
+        "failures": [],
+        "refs": 1,
+        "scheme": "PMEGP",
+        "verified": 1
+      },
+      "R05": {
+        "failures": [],
+        "refs": 1,
+        "scheme": "PMEGP",
+        "verified": 1
+      },
+      "R06": {
+        "failures": [],
+        "refs": 1,
+        "scheme": "PMEGP",
+        "verified": 1
+      },
+      "R07": {
+        "failures": [],
+        "refs": 1,
+        "scheme": "SUI",
+        "verified": 1
+      },
+      "R08": {
+        "failures": [],
+        "refs": 1,
+        "scheme": "SUI",
+        "verified": 1
+      },
+      "R09": {
+        "failures": [],
+        "refs": 1,
+        "scheme": "SUI",
+        "verified": 1
+      }
+    },
+    "coverage": 1.0,
+    "total_refs": 9,
+    "verified_refs": 9
+  },
+  "retrieval": {
+    "by_rule": {
+      "R01": {
+        "hits_at_5": 1,
+        "scheme": "PMEGP",
+        "spans": 1
+      },
+      "R02": {
+        "hits_at_5": 1,
+        "scheme": "PMEGP",
+        "spans": 1
+      },
+      "R03": {
+        "hits_at_5": 1,
+        "scheme": "PMEGP",
+        "spans": 1
+      },
+      "R04": {
+        "hits_at_5": 1,
+        "scheme": "PMEGP",
+        "spans": 1
+      },
+      "R05": {
+        "hits_at_5": 1,
+        "scheme": "PMEGP",
+        "spans": 1
+      },
+      "R06": {
+        "hits_at_5": 1,
+        "scheme": "PMEGP",
+        "spans": 1
+      },
+      "R07": {
+        "hits_at_5": 1,
+        "scheme": "SUI",
+        "spans": 1
+      },
+      "R08": {
+        "hits_at_5": 1,
+        "scheme": "SUI",
+        "spans": 1
+      },
+      "R09": {
+        "hits_at_5": 1,
+        "scheme": "SUI",
+        "spans": 1
+      }
+    },
+    "hits_at_5": 9,
+    "k": 5,
+    "limitation": "Demo excerpts are short enough to fit in one chunk per page, so recall@5 is trivially 1.0 on this corpus and is not discriminative.",
+    "recall_at_5": 1.0,
+    "total_spans": 9
+  },
+  "schema_version": "1.0"
+}

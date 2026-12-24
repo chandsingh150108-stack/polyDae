@@ -18,7 +18,7 @@ SAME_ORIGIN = {"Origin": BASE_URL, "Sec-Fetch-Site": "same-origin"}
 def make_settings(tmp_path: Path) -> Settings:
     return Settings(
         data_dir=tmp_path / "data",
-        db_path=tmp_path / "data" / "wadla.sqlite3",
+        db_path=tmp_path / "data" / "polydae.sqlite3",
         rules_dir=REPO_ROOT / "rules",
         schemes_dir=REPO_ROOT / "schemes",
         templates_dir=REPO_ROOT / "web" / "templates",
@@ -95,7 +95,7 @@ def test_csrf_header_origin_and_sec_fetch_site_checks(client) -> None:
     r = client.post(
         "/api/v1/profiles",
         json=body,
-        headers={**SAME_ORIGIN, "X-WADLA-CSRF": "wrong"},
+        headers={**SAME_ORIGIN, "X-POLYDAE-CSRF": "wrong"},
     )
     assert r.status_code == 403 and r.json()["code"] == "csrf_failed"
 
@@ -103,7 +103,7 @@ def test_csrf_header_origin_and_sec_fetch_site_checks(client) -> None:
     r = client.post(
         "/api/v1/profiles",
         json=body,
-        headers={"Sec-Fetch-Site": "same-origin", "X-WADLA-CSRF": CSRF},
+        headers={"Sec-Fetch-Site": "same-origin", "X-POLYDAE-CSRF": CSRF},
     )
     assert r.status_code == 403
 
@@ -114,7 +114,7 @@ def test_csrf_header_origin_and_sec_fetch_site_checks(client) -> None:
         headers={
             "Origin": "http://evil.example",
             "Sec-Fetch-Site": "same-origin",
-            "X-WADLA-CSRF": CSRF,
+            "X-POLYDAE-CSRF": CSRF,
         },
     )
     assert r.status_code == 403
@@ -126,7 +126,7 @@ def test_csrf_header_origin_and_sec_fetch_site_checks(client) -> None:
         headers={
             "Origin": BASE_URL,
             "Sec-Fetch-Site": "cross-site",
-            "X-WADLA-CSRF": CSRF,
+            "X-POLYDAE-CSRF": CSRF,
         },
     )
     assert r.status_code == 403
@@ -135,7 +135,7 @@ def test_csrf_header_origin_and_sec_fetch_site_checks(client) -> None:
     r = client.post(
         "/api/v1/profiles",
         json=body,
-        headers={**SAME_ORIGIN, "X-WADLA-CSRF": CSRF},
+        headers={**SAME_ORIGIN, "X-POLYDAE-CSRF": CSRF},
     )
     assert r.status_code == 201
 

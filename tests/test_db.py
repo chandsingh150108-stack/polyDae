@@ -48,7 +48,7 @@ DOC_VERSION = "sha256:" + "a" * 64
 
 
 def make_db(tmp_path: Path):
-    db_path = tmp_path / "data" / "wadla.sqlite3"
+    db_path = tmp_path / "data" / "polydae.sqlite3"
     report = init_db(db_path)
     conn = connect(db_path)
     return db_path, report, conn, Repository(conn)
@@ -244,7 +244,7 @@ def test_init_db_pragmas_permissions_and_idempotent_migrations(tmp_path: Path) -
 
 
 def test_corrupt_db_is_quarantined_and_recreated(tmp_path: Path) -> None:
-    db_path = tmp_path / "data" / "wadla.sqlite3"
+    db_path = tmp_path / "data" / "polydae.sqlite3"
     db_path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
     db_path.write_bytes(b"not a sqlite database at all")
     Path(str(db_path) + "-wal").write_bytes(b"bad wal")

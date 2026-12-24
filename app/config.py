@@ -17,26 +17,26 @@ from pydantic import BaseModel, ConfigDict, field_validator
 _REPO_ROOT = Path(__file__).resolve().parents[1]
 
 _ENV_MAP: dict[str, str] = {
-    "data_dir": "WADLA_DATA_DIR",
-    "db_path": "WADLA_DB_PATH",
-    "rules_dir": "WADLA_RULES_DIR",
-    "schemes_dir": "WADLA_SCHEMES_DIR",
-    "templates_dir": "WADLA_TEMPLATES_DIR",
-    "static_dir": "WADLA_STATIC_DIR",
-    "allowed_hosts": "WADLA_ALLOWED_HOSTS",
-    "csrf_token": "WADLA_CSRF_TOKEN",
+    "data_dir": "POLYDAE_DATA_DIR",
+    "db_path": "POLYDAE_DB_PATH",
+    "rules_dir": "POLYDAE_RULES_DIR",
+    "schemes_dir": "POLYDAE_SCHEMES_DIR",
+    "templates_dir": "POLYDAE_TEMPLATES_DIR",
+    "static_dir": "POLYDAE_STATIC_DIR",
+    "allowed_hosts": "POLYDAE_ALLOWED_HOSTS",
+    "csrf_token": "POLYDAE_CSRF_TOKEN",
     "ollama_base_url": "OLLAMA_HOST",
-    "ollama_model": "WADLA_OLLAMA_MODEL",
-    "ollama_version_pin": "WADLA_OLLAMA_VERSION_PIN",
-    "model_digest_pin": "WADLA_MODEL_DIGEST_PIN",
-    "db_health_timeout_s": "WADLA_DB_HEALTH_TIMEOUT_S",
-    "llm_health_timeout_s": "WADLA_LLM_HEALTH_TIMEOUT_S",
-    "llm_extract_timeout_s": "WADLA_LLM_EXTRACT_TIMEOUT_S",
-    "source_ttl_days": "WADLA_SOURCE_TTL_DAYS",
-    "note_retention_days": "WADLA_NOTE_RETENTION_DAYS",
-    "max_upload_bytes": "WADLA_MAX_UPLOAD_BYTES",
-    "max_note_chars": "WADLA_MAX_NOTE_CHARS",
-    "prompt_token_budget": "WADLA_PROMPT_TOKEN_BUDGET",
+    "ollama_model": "POLYDAE_OLLAMA_MODEL",
+    "ollama_version_pin": "POLYDAE_OLLAMA_VERSION_PIN",
+    "model_digest_pin": "POLYDAE_MODEL_DIGEST_PIN",
+    "db_health_timeout_s": "POLYDAE_DB_HEALTH_TIMEOUT_S",
+    "llm_health_timeout_s": "POLYDAE_LLM_HEALTH_TIMEOUT_S",
+    "llm_extract_timeout_s": "POLYDAE_LLM_EXTRACT_TIMEOUT_S",
+    "source_ttl_days": "POLYDAE_SOURCE_TTL_DAYS",
+    "note_retention_days": "POLYDAE_NOTE_RETENTION_DAYS",
+    "max_upload_bytes": "POLYDAE_MAX_UPLOAD_BYTES",
+    "max_note_chars": "POLYDAE_MAX_NOTE_CHARS",
+    "prompt_token_budget": "POLYDAE_PROMPT_TOKEN_BUDGET",
 }
 
 
@@ -81,13 +81,13 @@ class Settings(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     data_dir: Path = Path("./data")
-    db_path: Path = Path("./data/wadla.sqlite3")
+    db_path: Path = Path("./data/polydae.sqlite3")
     rules_dir: Path = _REPO_ROOT / "rules"
     schemes_dir: Path = _REPO_ROOT / "schemes"
     templates_dir: Path = _REPO_ROOT / "web" / "templates"
     static_dir: Path = _REPO_ROOT / "web" / "static"
     allowed_hosts: list[str] = ["127.0.0.1:8000", "localhost:8000"]
-    csrf_token: str = "wadla-local-csrf"
+    csrf_token: str = "polydae-local-csrf"
     ollama_base_url: str = "http://127.0.0.1:11434"
     ollama_model: str = "qwen2.5:1.5b"
     ollama_version_pin: str = ""

@@ -18,9 +18,10 @@ def test_license_and_third_party_notices_are_present() -> None:
     assert license_path.is_file() and notices_path.is_file()
 
     license_text = license_path.read_text(encoding="utf-8")
-    assert license_text.startswith("MIT License")
-    assert "Permission is hereby granted, free of charge" in license_text
-    assert "THE SOFTWARE IS PROVIDED \"AS IS\"" in license_text
+    assert "GNU GENERAL PUBLIC LICENSE" in license_text
+    assert "Version 2, June 1991" in license_text
+    assert "either version 2 of the License, or" in license_text
+    assert "SPDX-License-Identifier: GPL-2.0-or-later" in license_text
 
     notices_text = notices_path.read_text(encoding="utf-8")
     assert len(notices_text.strip()) > 200
@@ -65,7 +66,7 @@ def test_env_example_documents_every_contract_env_key_with_safe_defaults() -> No
     )
 
     # Any listed network endpoint must stay loopback-only.
-    for key in ("OLLAMA_HOST", "WADLA_ALLOWED_HOSTS"):
+    for key in ("OLLAMA_HOST", "POLYDAE_ALLOWED_HOSTS"):
         if key in values and values[key]:
             entry = values[key].lower()
             assert "127.0.0.1" in entry or "localhost" in entry, (
@@ -89,7 +90,6 @@ def test_gitignore_covers_local_secrets_and_runtime_data() -> None:
         ".pytest_cache/",
     ):
         assert required in lines, f".gitignore missing: {required}"
-    assert "!plan.md" in lines
     # Ensure .env is not re-included by a negation rule.
     assert not any(line in ("!.env", "!.env*") for line in lines)
 

@@ -11,7 +11,7 @@ from app.db.connection import connect, get_db, init_db, transaction
 
 
 def test_connect_pragmas_and_transaction_rollback(tmp_path: Path) -> None:
-    db_path = tmp_path / "data" / "wadla.sqlite3"
+    db_path = tmp_path / "data" / "polydae.sqlite3"
     init_db(db_path)
     conn = connect(db_path)
     try:
@@ -38,7 +38,7 @@ def test_connect_pragmas_and_transaction_rollback(tmp_path: Path) -> None:
 
 
 def test_init_db_permissions_idempotent_and_corrupt_quarantine(tmp_path: Path) -> None:
-    db_path = tmp_path / "data" / "wadla.sqlite3"
+    db_path = tmp_path / "data" / "polydae.sqlite3"
     first = init_db(db_path)
     assert first.recovered is False
     assert first.quarantine_dir is None
@@ -75,7 +75,7 @@ def test_init_db_permissions_idempotent_and_corrupt_quarantine(tmp_path: Path) -
 
 
 def test_get_db_dependency_closes_connection(tmp_path: Path) -> None:
-    db_path = tmp_path / "data" / "wadla.sqlite3"
+    db_path = tmp_path / "data" / "polydae.sqlite3"
     init_db(db_path)
     settings = Settings(
         data_dir=tmp_path / "data",

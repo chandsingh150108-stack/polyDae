@@ -19,6 +19,6 @@ sources/official/
 .local*
 .local/
 
-# Local workshop notes (plan.md is intentionally tracked)
-WADLA_5.0_prerequisite_topics.md
-!plan.md
+
+# HyperFrames local render/check caches
+.hyperframes/

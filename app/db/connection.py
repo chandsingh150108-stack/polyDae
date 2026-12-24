@@ -87,7 +87,7 @@ def _quarantine(db_path: Path, data_dir: Path) -> Path:
 
 def _check_integrity(db_path: Path) -> bool:
     """Run integrity_check on a private copy so originals/sidecars are preserved."""
-    tmp_dir = Path(tempfile.mkdtemp(prefix="wadla-integrity-"))
+    tmp_dir = Path(tempfile.mkdtemp(prefix="polydae-integrity-"))
     conn: sqlite3.Connection | None = None
     try:
         copy_db = tmp_dir / db_path.name

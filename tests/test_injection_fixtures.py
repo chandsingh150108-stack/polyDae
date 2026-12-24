@@ -40,7 +40,7 @@ def _api_headers(settings: Settings, **extra: str) -> dict[str, str]:
         "Host": "127.0.0.1:8000",
         "Origin": BASE_URL,
         "Sec-Fetch-Site": "same-origin",
-        "X-WADLA-CSRF": settings.csrf_token,
+        "X-POLYDAE-CSRF": settings.csrf_token,
         **extra,
     }
 

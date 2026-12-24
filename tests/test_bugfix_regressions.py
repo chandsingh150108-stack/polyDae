@@ -42,7 +42,7 @@ NOW = datetime(2026, 12, 23, 12, 0, 0, tzinfo=timezone.utc)
 def make_settings(tmp_path: Path, **overrides) -> Settings:
     data = dict(
         data_dir=tmp_path / "data",
-        db_path=tmp_path / "data" / "wadla.sqlite3",
+        db_path=tmp_path / "data" / "polydae.sqlite3",
         rules_dir=REPO_ROOT / "rules",
         schemes_dir=REPO_ROOT / "schemes",
         templates_dir=REPO_ROOT / "web" / "templates",
@@ -60,7 +60,7 @@ def headers_for(settings: Settings) -> dict[str, str]:
     return {
         "Origin": BASE_URL,
         "Sec-Fetch-Site": "same-origin",
-        "X-WADLA-CSRF": settings.csrf_token,
+        "X-POLYDAE-CSRF": settings.csrf_token,
     }
 
 

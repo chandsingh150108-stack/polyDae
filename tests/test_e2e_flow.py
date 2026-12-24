@@ -34,7 +34,7 @@ def _api_headers(settings: Settings) -> dict[str, str]:
         "Host": "127.0.0.1:8000",
         "Origin": BASE_URL,
         "Sec-Fetch-Site": "same-origin",
-        "X-WADLA-CSRF": settings.csrf_token,
+        "X-POLYDAE-CSRF": settings.csrf_token,
     }
 
 
@@ -761,10 +761,10 @@ def test_api_full_flow_etags_idempotency_conflicts_validation_and_audit(
 
 def test_seed_and_verify_audit_smoke_in_temp_env(tmp_path: Path) -> None:
     data_dir = tmp_path / "seed-data"
-    db_path = data_dir / "wadla.sqlite3"
+    db_path = data_dir / "polydae.sqlite3"
     env = os.environ.copy()
-    env["WADLA_DATA_DIR"] = str(data_dir)
-    env["WADLA_DB_PATH"] = str(db_path)
+    env["POLYDAE_DATA_DIR"] = str(data_dir)
+    env["POLYDAE_DB_PATH"] = str(db_path)
 
     seed = subprocess.run(
         [sys.executable, str(REPO_ROOT / "scripts" / "seed.py")],

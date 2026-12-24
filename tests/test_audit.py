@@ -26,7 +26,7 @@ DAY = date(2026, 12, 23)
 
 
 def setup(tmp_path: Path):
-    db_path = tmp_path / "data" / "wadla.sqlite3"
+    db_path = tmp_path / "data" / "polydae.sqlite3"
     init_db(db_path)
     conn = connect(db_path)
     return conn, Repository(conn)

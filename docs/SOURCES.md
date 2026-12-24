@@ -17,7 +17,7 @@ polyDae does **not** redistribute an official policy corpus. The repository ship
 | DPIIT Recognition page | https://www.startupindia.gov.in/content/sih/en/startupgov/startup_recognition_page.html | **v0.2 / out of scope** for v0.1; recorded in plan as a later source; **not** in current `sources/manifest.json` and no v0.1 rules | Government of India page; reference only; not redistributed |
 | Startup India Gazette (06 Feb 2026) | https://www.startupindia.gov.in/content/dam/invest-india/Templates/public/Gazette_060226.pdf | Reference only; not cited by v0.1 rules and not in `sources/manifest.json` | Government of India publication; reference only; not redistributed |
 
-**External runtime components:** host **Ollama** (MIT License) and the default model **`qwen2.5:1.5b`** (Apache License 2.0) are external prerequisites and are not redistributed in this repository. The Docker base image `python:3.11-slim` digest is pinned in the Dockerfile; third-party Python package licenses are summarized in [`THIRD_PARTY_NOTICES`](../THIRD_PARTY_NOTICES). Project code/docs are MIT ([`LICENSE`](../LICENSE)).
+**External runtime components:** host **Ollama** (MIT License) and the default model **`qwen2.5:1.5b`** (Apache License 2.0) are external prerequisites and are not redistributed in this repository. The Docker base image `python:3.11-slim` digest is pinned in the Dockerfile; third-party Python package licenses are summarized in [`THIRD_PARTY_NOTICES`](../THIRD_PARTY_NOTICES). Project code/docs are GPL-2.0-or-later ([`LICENSE`](../LICENSE)).
 
 ## Curated synthetic demo excerpts (committed, offline)
 

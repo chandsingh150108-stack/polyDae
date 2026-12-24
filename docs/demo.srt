@@ -1,0 +1,108 @@
+1
+00:00:00,000 --> 00:00:04,370
+Eligibility decisions mix policy, facts, and judgment.
+
+2
+00:00:04,370 --> 00:00:11,088
+polyDae is a local-first, auditable copilot that separates them. No hosted LLM API.
+
+3
+00:00:11,438 --> 00:00:14,359
+Policy is curated, versioned, and local.
+
+4
+00:00:14,359 --> 00:00:20,857
+Nine authored JSON rules cover PMEGP and Stand-Up India; SISFS is archived and read-only.
+
+5
+00:00:20,857 --> 00:00:25,603
+Each rule cites an exact policy span with page, offset, and hash.
+
+6
+00:00:25,603 --> 00:00:30,422
+A pure Python strong-Kleene engine returns pass, fail, or unknown.
+
+7
+00:00:30,772 --> 00:00:33,599
+Applicant notes are untrusted free text.
+
+8
+00:00:33,599 --> 00:00:40,029
+Local Ollama qwen two point five one point five B proposes facts with strict validation and
+
+9
+00:00:40,029 --> 00:00:42,926
+one repair; it never decides eligibility.
+
+10
+00:00:42,926 --> 00:00:49,144
+Each fact is accepted, edited, or rejected individually. No bulk accept, no auto-accept.
+
+11
+00:00:49,144 --> 00:00:51,123
+Facts never carry citations.
+
+12
+00:00:51,123 --> 00:00:57,412
+Apache two point zero; smoke-tested against four injection fixtures, not injection-proof.
+
+13
+00:00:57,762 --> 00:01:01,765
+Missing facts stay unknown, so the decision is needs review.
+
+14
+00:01:01,765 --> 00:01:07,702
+Decisions are deterministic and immutable, with a rule trace, fact hashes, and a citation
+
+15
+00:01:07,702 --> 00:01:10,103
+snapshot. Overrides are append-only.
+
+16
+00:01:10,103 --> 00:01:15,907
+The audit hash chain detects local row edits unless recomputed; no external anchor; not
+
+17
+00:01:15,907 --> 00:01:18,042
+tamper-proof against local root.
+
+18
+00:01:18,392 --> 00:01:22,783
+Evaluation is small and honest: thirty synthetic inputs, one annotator.
+
+19
+00:01:22,783 --> 00:01:28,349
+The live one point five B model matched two hundred thirty-one of two hundred eighty-seven
+
+20
+00:01:28,349 --> 00:01:33,172
+fields, eighty point five percent, and twenty-two of thirty schema-valid jobs.
+
+21
+00:01:33,172 --> 00:01:38,367
+Auto-accepting LLM facts caused three terminal errors in thirty, ten percent, Wilson
+
+22
+00:01:38,367 --> 00:01:43,253
+interval three point five to twenty-five point six percent. Regex was stronger.
+
+23
+00:01:43,253 --> 00:01:48,200
+A wrong accepted fact can flip an outcome; human review is the safety mechanism.
+
+24
+00:01:48,550 --> 00:01:53,955
+Docker Compose runs on loopback with host Ollama; three hundred five tests pass.
+
+25
+00:01:53,955 --> 00:01:58,481
+Next: DPIIT, official source verification, and FDE instrumentation.
+
+26
+00:01:58,481 --> 00:02:03,008
+polyDae is a working prototype, not an official determination tool.
+
+27
+00:02:03,008 --> 00:02:18,800
+Decision support only — not legal, financial, or official eligibility advice, and not a government determination. Scheme rules change; verify with the official authority before applying.
+

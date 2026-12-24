@@ -7,6 +7,7 @@ This file records the exact versions, base image digest, model pin, verification
 | Item | Value | Source |
 | --- | --- | --- |
 | Project | `polydae` **0.1.0** | `pyproject.toml`, `app/main.py` |
+| Project license | `GPL-2.0-or-later` | `LICENSE`, `pyproject.toml` |
 | Engine version | `0.1` | `app/domain/models.py` / health pins |
 | Rule set version | `2026.12.1` (all 9 rules) | `rules/**/*.json`, `eval/report.json` |
 | Disclaimer version | `2026-12-23` | `app/domain/models.py` |
@@ -52,7 +53,7 @@ This file records the exact versions, base image digest, model pin, verification
 | Runtime user | `${UID:-1000}:${GID:-1000}` (Dockerfile creates `polydae` user with build args; Compose passes host UID/GID) |
 | Network / volumes | `network_mode: host`, no `ports:`, build `network: host`, `./data:/app/data`, `env_file: .env` plus container-absolute environment overrides for data/DB/rules/schemes/templates/static, command `uvicorn app.main:app --host 127.0.0.1 --port 8000` |
 | Image contents | Dockerfile copies `app/`, `web/` (templates/static), `rules/`, `schemes/`, `scripts/`, `eval/`, `sources/`, `tests/`, plus `LICENSE`, `THIRD_PARTY_NOTICES`, `.env.example`, `.gitignore`, `README.md`, and `docs/`; `.dockerignore` excludes `.git`, `.venv`, `data/`, `.env*` (except `.env.example`), caches, `.agent-workspace`, `.worktrees`, `sources/official/`, and local files |
-| Built image digest | **Built locally 2026-12-24** — `polydae-api:local` image ID `sha256:98676ecccadd33a5783b2f907753e4f057deda77453aca1a72f193ff4845ac42`; `docker compose build` succeeded with `network: host`, `docker compose run --rm api pytest -q` passed **305 tests**, seed succeeded, `docker compose up` served `/review-queue` 200 and `/api/v1/health` `ok` (DB + GPU Ollama) |
+| Built image digest | **Built locally 2026-12-24** — `polydae-api:local` image ID `sha256:f41b32afd4ea3c3bd96ed3126089da774cf25e5f721982d6720d1f5fae6cd430`; `docker compose build` succeeded with `network: host`, `docker compose run --rm api pytest -q` passed **305 tests**, seed succeeded, `docker compose up` served `/review-queue` 200 and `/api/v1/health` `ok` (DB + GPU Ollama) |
 
 ## LLM / model pins
 
@@ -60,12 +61,12 @@ This file records the exact versions, base image digest, model pin, verification
 | --- | --- |
 | Backend | Host **Ollama 0.40.25** at `http://127.0.0.1:11434` (loopback enforced by `app/config.py` and `OllamaClient`); reachable in GPU mode during the committed evaluation and Docker smoke |
 | Default / only v0.1 eval model | `qwen2.5:1.5b` (**Apache License 2.0**, Q4_K_M, 986,061,892 bytes); `qwen2.5:3b` is non-default and not evaluated in v0.1 |
-| Ollama version pin | Optional env `WADLA_OLLAMA_VERSION_PIN`; **unset/empty** → report `ollama_version_pin: null`; verified runtime version **0.40.25** (recorded in report preflight) |
-| Model digest pin | Optional env `WADLA_MODEL_DIGEST_PIN`; **unset/empty** → report `model_digest_pin: null`; verified `qwen2.5:1.5b` digest **`65ec06548149b04c096a120e4a6da9d4017ea809c91734ea5631e89f96ddc57b`** |
+| Ollama version pin | Optional env `POLYDAE_OLLAMA_VERSION_PIN`; **unset/empty** → report `ollama_version_pin: null`; verified runtime version **0.40.25** (recorded in report preflight) |
+| Model digest pin | Optional env `POLYDAE_MODEL_DIGEST_PIN`; **unset/empty** → report `model_digest_pin: null`; verified `qwen2.5:1.5b` digest **`65ec06548149b04c096a120e4a6da9d4017ea809c91734ea5631e89f96ddc57b`** |
 | Request options | `temperature=0`, `seed=0`, `num_ctx=4096`, `keep_alive="10m"`, extract timeout `120 s`, health timeout `1 s`, JSON-schema-constrained `/api/chat`, max 1 repair; prompt-token budget `2500` checked in `run_job` and by the prompt builder |
 | Committed report LLM status | `available` (Ollama 0.40.25, `qwen2.5:1.5b`, GPU mode, preflight reachable/model_present true); E2 LLM 231/287 fields exact (80.5%), 22/30 schema-valid (73.3%), 8 repairs; E3 auto-accept LLM 19/30 exact (63.3%), 3/30 terminal errors (10.0%, Wilson 95% CI [0.0346, 0.2562]) |
 
-**Model/version pin note:** runtime Ollama version and model digest were verified and recorded in the report preflight and this file; the optional pin env vars remain unset (`null` in report). Set `WADLA_OLLAMA_VERSION_PIN=0.40.25` and `WADLA_MODEL_DIGEST_PIN=65ec06548149b04c096a120e4a6da9d4017ea809c91734ea5631e89f96ddc57b` in `.env` if you want them echoed in `/api/v1/health` pins. The Docker image was built and tested separately on 2026-12-24.
+**Model/version pin note:** runtime Ollama version and model digest were verified and recorded in the report preflight and this file; the optional pin env vars remain unset (`null` in report). Set `POLYDAE_OLLAMA_VERSION_PIN=0.40.25` and `POLYDAE_MODEL_DIGEST_PIN=65ec06548149b04c096a120e4a6da9d4017ea809c91734ea5631e89f96ddc57b` in `.env` if you want them echoed in `/api/v1/health` pins. The Docker image was built and tested separately on 2026-12-24.
 
 ## Runtime limits and defaults (v0.1)
 
@@ -74,7 +75,7 @@ Single trusted local user assumption: no accounts/authentication/RBAC; loopback/
 | Setting | Default |
 | --- | --- |
 | Bind address / allowed hosts | `127.0.0.1:8000` / `127.0.0.1:8000,localhost:8000` |
-| `WADLA_DATA_DIR` / `WADLA_DB_PATH` | `./data` (`0700`) / `./data/wadla.sqlite3` (`0600`) |
+| `POLYDAE_DATA_DIR` / `POLYDAE_DB_PATH` | `./data` (`0700`) / `./data/polydae.sqlite3` (`0600`) |
 | Source TTL / note retention | `90` days / `30` days |
 | Upload cap / early body cap / PDF pages / extracted chars / parse timeout | `20 MiB (20,971,520 bytes)` / `max_upload_bytes + 1 MiB` (`413 upload_too_large`) / `200` pages / `1,000,000` chars / `30 s` |
 | Note cap / prompt token budget (whitespace estimate) | `4000` chars / `2500` tokens |
@@ -94,7 +95,7 @@ Snapshot date: **2026-12-23 / 2026-12-24** (local Arch environment with Docker E
 | `uv run --no-sync python scripts/check_secrets.py` | `{"findings": 0, "ok": true, "scanned": 103+}` (exit 0; count changes as files are added/removed) |
 | `uv run --no-sync python scripts/seed.py` (temp data dir, run twice) | `audit_ok: true`, `audit_checked: 39`, 2 demo docs, 3 profiles, 1 `eligible` decision, queue open/in_review/resolved; decision IDs differed between runs (as expected; profiles/facts/outcomes fixed) |
 | `make setup` | Diagnostics `[ok]` for `.venv` (Python 3.14.10), `uv`, `python3`, `data/` (`700`), `scripts/fetch_sources.py`; now Docker/Ollama accepted where installed; `[MISS]` only for `.env` if absent; exit 0 |
-| `docker compose build` | Exit 0 (with build `network: host`; built `polydae-api:local` image ID `sha256:98676ecccadd33a5783b2f907753e4f057deda77453aca1a72f193ff4845ac42`) |
+| `docker compose build` | Exit 0 (with build `network: host`; built `polydae-api:local` image ID `sha256:f41b32afd4ea3c3bd96ed3126089da774cf25e5f721982d6720d1f5fae6cd430`) |
 | `docker compose run --rm api pytest -q` | Exit 0 — **305 passed, 1 warning** inside Python 3.11 container |
 | `docker compose run --rm api python scripts/seed.py` + `docker compose up -d --no-build` smoke | Seed exit 0; `GET /review-queue` 200 (`polyDae` present); `GET /api/v1/health` 200 `status":"ok"` with DB ok and Host Ollama ok (GPU); `docker compose down` clean |
 

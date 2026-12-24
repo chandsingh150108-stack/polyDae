@@ -30,7 +30,7 @@ def build_settings(tmp_path: Path, **overrides: Any) -> Settings:
     """Build isolated settings; never points at the repository ./data directory."""
     values: dict[str, Any] = dict(
         data_dir=tmp_path / "data",
-        db_path=tmp_path / "data" / "wadla.sqlite3",
+        db_path=tmp_path / "data" / "polydae.sqlite3",
         rules_dir=REPO_ROOT / "rules",
         schemes_dir=REPO_ROOT / "schemes",
         templates_dir=REPO_ROOT / "web" / "templates",

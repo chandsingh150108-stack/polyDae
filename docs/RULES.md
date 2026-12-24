@@ -106,7 +106,7 @@ Every rule cites at least one exact span in an approved stored document version.
 
 - the rule must be inside `[effective_from, valid_to]` for the evaluation as-of date;
 - the referenced document version must exist with the matching `doc_id`/`doc_version` and a `verified_at` not after the as-of;
-- `verify_policy_ref` checks exact page/offset text equality, quote hash, and the **90-day source TTL** (`WADLA_SOURCE_TTL_DAYS=90`; `(as_of - verified_at).days <= 90`);
+- `verify_policy_ref` checks exact page/offset text equality, quote hash, and the **90-day source TTL** (`POLYDAE_SOURCE_TTL_DAYS=90`; `(as_of - verified_at).days <= 90`);
 - failures surface as `422 stale_source` on decisions/extraction (or `stale=true` in preview); closed/archived schemes (SISFS) are read-only in the UI and return `409 scheme_closed` on API decision, extraction, and manual-fact/accept/reject writes (reads remain available).
 
 The UI badge on a rule citation is exactly **“policy quote matched verbatim; threshold manually reviewed”**. It asserts citation integrity plus manual threshold review against the stored curated demo excerpt — it does **not** assert that an applicant fact is verified, nor that the threshold is legally correct.

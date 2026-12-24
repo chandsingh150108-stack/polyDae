@@ -7,7 +7,7 @@ name = "polydae"
 version = "0.1.0"
 description = "Local-first policy-to-decision eligibility copilot (polyDae)"
 requires-python = ">=3.11"
-license = "MIT"
+license = "GPL-2.0-or-later"
 authors = [{ name = "Chand Singh" }]
 # Exact pins; keep in sync with requirements.txt (Docker installs from that file).
 dependencies = [

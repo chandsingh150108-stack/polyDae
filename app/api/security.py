@@ -253,7 +253,7 @@ class SecurityMiddleware:
                 )
                 return
 
-            header_token = headers.get("x-wadla-csrf")
+            header_token = headers.get("x-polydae-csrf")
             if header_token is not None:
                 if not _csrf_matches(header_token, self.settings.csrf_token):
                     self._log(scope, 403, "csrf_failed")

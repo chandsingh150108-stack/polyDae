@@ -62,3 +62,18 @@ Apache License 2.0; Ollama is distributed under the MIT License. The base
 Docker image `python:3.11-slim` is distributed by the Python Docker Official
 Image maintainers and includes Python (PSF License) and Debian packages under
 their respective licenses.
+
+Project license compatibility note
+----------------------------------
+
+polyDae is licensed **GPL-2.0-or-later**. `python-multipart` is Apache-2.0;
+the FSF considers Apache-2.0 compatible with GPLv3 but not GPLv2-only, so the
+"or later" option allows a combined distribution to be conveyed under GPLv3.
+For a strict GPL-2.0-only distribution, replace or remove the Apache-2.0
+dependency (`python-multipart`, used for curator multipart document uploads)
+and re-check transitive package licenses before distributing. The other direct
+dependencies are MIT / BSD-3-Clause; `packaging` is dual Apache-2.0 OR
+BSD-2-Clause, and `certifi` is MPL-2.0.
+
+Demo media credits are recorded separately in `brag-output/CREDITS.md` (CC BY
+4.0 music, CC0 SFX, OFL font, GSAP, and the MIT-licensed `/brag` skill).

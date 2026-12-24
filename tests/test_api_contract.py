@@ -25,7 +25,7 @@ CSRF = "test-csrf-token"
 HEADERS = {
     "Origin": BASE_URL,
     "Sec-Fetch-Site": "same-origin",
-    "X-WADLA-CSRF": CSRF,
+    "X-POLYDAE-CSRF": CSRF,
 }
 AS_OF = "2026-12-23"
 BASE_TIME = datetime(2026, 12, 23, 0, 0, 0, tzinfo=timezone.utc)
@@ -34,7 +34,7 @@ BASE_TIME = datetime(2026, 12, 23, 0, 0, 0, tzinfo=timezone.utc)
 def make_settings(tmp_path: Path, **overrides) -> Settings:
     data = dict(
         data_dir=tmp_path / "data",
-        db_path=tmp_path / "data" / "wadla.sqlite3",
+        db_path=tmp_path / "data" / "polydae.sqlite3",
         rules_dir=REPO_ROOT / "rules",
         schemes_dir=REPO_ROOT / "schemes",
         templates_dir=REPO_ROOT / "web" / "templates",
@@ -781,9 +781,9 @@ def test_health_503_database_and_sanitized_500(api, monkeypatch) -> None:
 
 def test_seed_script_and_verify_audit_smoke(tmp_path: Path, monkeypatch, capsys) -> None:
     data_dir = tmp_path / "seed-data"
-    db_path = data_dir / "wadla.sqlite3"
-    monkeypatch.setenv("WADLA_DATA_DIR", str(data_dir))
-    monkeypatch.setenv("WADLA_DB_PATH", str(db_path))
+    db_path = data_dir / "polydae.sqlite3"
+    monkeypatch.setenv("POLYDAE_DATA_DIR", str(data_dir))
+    monkeypatch.setenv("POLYDAE_DB_PATH", str(db_path))
     get_settings.cache_clear()
     try:
         from scripts import seed, verify_audit
@@ -833,6 +833,6 @@ def test_seed_script_and_verify_audit_smoke(tmp_path: Path, monkeypatch, capsys)
         summary2 = json.loads(out2.out)
         assert len(summary2["profiles"]) == 3
     finally:
-        monkeypatch.delenv("WADLA_DATA_DIR", raising=False)
-        monkeypatch.delenv("WADLA_DB_PATH", raising=False)
+        monkeypatch.delenv("POLYDAE_DATA_DIR", raising=False)
+        monkeypatch.delenv("POLYDAE_DB_PATH", raising=False)
         get_settings.cache_clear()

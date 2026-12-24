@@ -58,7 +58,7 @@
         redirect: "error",
         headers: {
           "Accept": "application/json",
-          "X-WADLA-CSRF": csrfToken
+          "X-POLYDAE-CSRF": csrfToken
         }
       }).then(function (response) {
         if (!response.ok) {

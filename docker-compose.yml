@@ -1,3 +1,5 @@
+name: polydae
+
 services:
   api:
     build:
@@ -12,12 +14,12 @@ services:
     env_file:
       - .env
     environment:
-      WADLA_DATA_DIR: /app/data
-      WADLA_DB_PATH: /app/data/wadla.sqlite3
-      WADLA_RULES_DIR: /app/rules
-      WADLA_SCHEMES_DIR: /app/schemes
-      WADLA_TEMPLATES_DIR: /app/web/templates
-      WADLA_STATIC_DIR: /app/web/static
+      POLYDAE_DATA_DIR: /app/data
+      POLYDAE_DB_PATH: /app/data/polydae.sqlite3
+      POLYDAE_RULES_DIR: /app/rules
+      POLYDAE_SCHEMES_DIR: /app/schemes
+      POLYDAE_TEMPLATES_DIR: /app/web/templates
+      POLYDAE_STATIC_DIR: /app/web/static
     volumes:
       - ./data:/app/data
     restart: unless-stopped

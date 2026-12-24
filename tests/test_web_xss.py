@@ -341,7 +341,7 @@ def test_app_js_uses_safe_dom_and_polls_jobs() -> None:
         "textContent",
         '"/api/v1/jobs/"',
         "credentials: \"same-origin\"",
-        "X-WADLA-CSRF",
+        "X-POLYDAE-CSRF",
         "POLL_LIMIT_MS = 60000",
         "window.location.reload()",
         "data-job-id",

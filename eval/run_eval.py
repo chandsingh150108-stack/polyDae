@@ -1416,13 +1416,13 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--report-md", default=str(REPORT_MD_PATH))
     args = parser.parse_args(argv)
 
-    tmp_dir = Path(tempfile.mkdtemp(prefix="wadla-eval-"))
+    tmp_dir = Path(tempfile.mkdtemp(prefix="polydae-eval-"))
     conn = None
     ollama_client: OllamaClient | None = None
     try:
         settings = Settings(
             data_dir=tmp_dir,
-            db_path=tmp_dir / "wadla.sqlite3",
+            db_path=tmp_dir / "polydae.sqlite3",
             rules_dir=RULES_DIR,
             schemes_dir=SCHEMES_DIR,
             templates_dir=_REPO_ROOT / "web" / "templates",

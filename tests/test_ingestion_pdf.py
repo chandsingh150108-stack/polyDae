@@ -221,7 +221,7 @@ def test_verify_policy_ref_verbatim_and_ttl() -> None:
 
 
 def test_pipeline_fts_search_and_stored_bytes_not_served(tmp_path: Path, monkeypatch) -> None:
-    db_path = tmp_path / "data" / "wadla.sqlite3"
+    db_path = tmp_path / "data" / "polydae.sqlite3"
     init_db(db_path)
     conn = connect(db_path)
     try:

@@ -27,5 +27,3 @@ data
 # Optional curator-only downloaded corpus (not redistributed)
 sources/official
 
-# Local workshop notes
-WADLA_5.0_prerequisite_topics.md

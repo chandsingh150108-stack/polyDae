@@ -6,12 +6,7 @@
 {% block content %}
 <div class="page-header">
   <div>
-    <p class="eyebrow">Synthetic cases · per-fact human review</p>
     <h1>Review queue</h1>
-    <p class="lede">Every case starts here. Open a case to normalize a synthetic applicant note, review each fact individually, and record an immutable decision.</p>
-  </div>
-  <div class="page-header__aside">
-    <span class="badge badge--policy"><span aria-hidden="true">§</span> No bulk actions — per-fact acceptance only</span>
   </div>
 </div>
 
@@ -21,7 +16,6 @@
       <div class="card-head">
         <div>
           <h2 id="queue-heading">Cases</h2>
-          <p class="hint">Showing up to {{ page_limit }} cases per page, newest first.</p>
         </div>
         <form class="filter-form" method="get" action="/review-queue" aria-label="Filter review queue by status">
           <div class="field field--inline">
@@ -103,14 +97,12 @@
         {% endfor %}
       </ol>
 
+      {% if next_cursor %}
       <nav class="pagination" aria-label="Review queue pagination">
-        {% if next_cursor %}
         <a class="btn btn--secondary" href="/review-queue?status={{ current_status|urlencode }}&amp;limit={{ page_limit }}&amp;cursor={{ next_cursor|urlencode }}">Next page</a>
         <span class="hint">Page size {{ page_limit }}</span>
-        {% else %}
-        <span class="hint">End of results · page size {{ page_limit }}</span>
-        {% endif %}
       </nav>
+      {% endif %}
       {% else %}
       <div class="empty-state" role="status">
         <p class="empty-state__title">No cases to show</p>
@@ -126,7 +118,6 @@
   <aside class="sidebar" aria-labelledby="new-case-heading">
     <section class="card">
       <h2 id="new-case-heading">New synthetic case</h2>
-      <p class="hint">Profile metadata only: label, scheme, state, and as-of date. No eligibility values or real personal data are entered here.</p>
       <form method="post" action="/cases" class="form-stack">
         <input type="hidden" name="csrf_token" value="{{ csrf_token|default('') }}">
 

@@ -34,7 +34,6 @@
 
 <div class="page-header">
   <div>
-    <p class="eyebrow"><a href="/review-queue">Review queue</a> / Case workspace</p>
     <h1>{{ profile.synthetic_label }}</h1>
     <div class="badge-row">
       <span class="badge badge--scheme">{{ profile.scheme }}</span>
@@ -62,7 +61,7 @@
 
 {% if is_closed %}
 <div class="notice notice--archived" role="status">
-  <p><span aria-hidden="true">▣</span> <strong>Archived scheme — read-only notice.</strong> {{ profile.scheme }} is closed and archived. Facts and profile metadata are viewable, but note normalization, fact changes, and new decisions are disabled.</p>
+  <p><span aria-hidden="true">▣</span> <strong>Archived scheme — read-only.</strong> {{ profile.scheme }} is closed; note normalization, fact edits, and decisions are disabled.</p>
 </div>
 {% endif %}
 
@@ -72,22 +71,21 @@
       <div class="card-head">
         <div>
           <h2 id="note-heading">Applicant note</h2>
-          <p class="hint">Untrusted free text. Use synthetic content only; the note is never logged or audited.</p>
+          <p class="hint">Synthetic text only — never logged or audited.</p>
         </div>
       </div>
 
       {% if job_pending %}
       <div class="job-poller notice notice--info" data-job-id="{{ current_job_id }}" role="status" aria-live="polite">
         <p><strong>Normalizing note…</strong> <span class="badge badge--in_review" data-job-status>{{ job_status_text }}</span></p>
-        <p class="hint">Polling this job for up to 60 seconds, then reloading the page. Extraction proposes facts only and never accepts them.</p>
       </div>
       {% elif current_job and job_status_text == 'failed' %}
       <div class="alert alert--warning" role="alert">
-        <p><strong>Note normalization failed.</strong> Sanitized error code: <code>{{ (current_job.error_code if current_job.error_code is defined and current_job.error_code else 'unknown') }}</code></p>
-        <p class="hint">No facts were auto-accepted. You can retry or add facts manually.</p>
+        <p><strong>Note normalization failed.</strong> Error code: <code>{{ (current_job.error_code if current_job.error_code is defined and current_job.error_code else 'unknown') }}</code></p>
+        <p class="hint">No facts were auto-accepted.</p>
       </div>
       {% elif current_job and job_status_text == 'succeeded' %}
-      <p class="notice notice--ok" role="status"><span aria-hidden="true">✓</span> Latest normalization job succeeded (<code>{{ current_job_id }}</code>). Proposed facts appear below for individual review.</p>
+      <p class="notice notice--ok" role="status"><span aria-hidden="true">✓</span> Normalization succeeded. Proposed facts are ready for review.</p>
       {% endif %}
 
       {% if is_closed %}
@@ -103,20 +101,18 @@
       <form method="post" action="/cases/{{ profile_id }}/extract" class="form-stack">
         <input type="hidden" name="csrf_token" value="{{ csrf_token|default('') }}">
         <div class="field">
-          <label for="note">Applicant note (synthetic only)</label>
+          <label for="note">Synthetic applicant note</label>
           <textarea id="note" name="note" rows="7" aria-describedby="note-hint" placeholder="Paste or type a synthetic applicant note…">{{ note_text }}</textarea>
-          <p class="hint" id="note-hint">{% if note_text %}Leave blank to re-use the stored note.{% else %}Sent only to the local Ollama model for normalization; never auto-accepted.{% endif %}</p>
+          <p class="hint" id="note-hint">{% if note_text %}Leave blank to reuse the stored note.{% else %}Processed locally; facts are never auto-accepted.{% endif %}</p>
         </div>
         <div class="form-actions">
           <button type="submit" class="btn btn--primary">Normalize note</button>
-          <span class="hint">Returns a job; proposed facts still need per-fact review.</span>
         </div>
       </form>
       {% if note is defined and note and note.created_at is defined %}
       <dl class="meta-grid meta-grid--compact note-meta">
-        <div><dt>Stored note hash</dt><dd><code class="hash">{{ note.note_hash }}</code></dd></div>
-        <div><dt>Stored at</dt><dd>{{ note.created_at }}</dd></div>
-        <div><dt>Retention expires</dt><dd>{{ note.retention_expires_at }}</dd></div>
+        <div><dt>Stored</dt><dd>{{ note.created_at }}</dd></div>
+        <div><dt>Expires</dt><dd>{{ note.retention_expires_at }}</dd></div>
       </dl>
       {% endif %}
       {% endif %}
@@ -126,7 +122,7 @@
       <div class="card-head">
         <div>
           <h2 id="facts-heading">Facts <span class="count">{{ fact_list|length }}</span></h2>
-          <p class="hint">Versioned eligibility inputs. Policy citations appear on rules, never on facts; editing a fact creates a new manual version with no verified badge. No bulk acceptance — every fact is reviewed individually.</p>
+          <p class="hint">No bulk acceptance — review each fact individually.</p>
         </div>
       </div>
 
@@ -161,13 +157,10 @@
 
           <dl class="meta-grid">
             <div><dt>Value</dt><dd class="fact-value">{{ value_text }}</dd></div>
-            <div><dt>Status</dt><dd>{{ f_status }}</dd></div>
             <div><dt>Version</dt><dd>v{{ fact.version }}</dd></div>
-            <div><dt>Provenance</dt><dd>{{ prov }}{% if fact.method %} · {{ fact.method }}{% endif %}</dd></div>
-            {% if fact.model_version %}<div><dt>Model version</dt><dd>{{ fact.model_version }}</dd></div>{% endif %}
-            {% if fact.supersedes_id %}<div><dt>Supersedes</dt><dd><code>{{ fact.supersedes_id }}</code></dd></div>{% endif %}
-            <div><dt>Updated</dt><dd>{{ fact.updated_at }}</dd></div>
             <div><dt>Fact ID</dt><dd><code>{{ fact.fact_id }}</code></dd></div>
+            {% if fact.model_version %}<div><dt>Model</dt><dd>{{ fact.model_version }}</dd></div>{% endif %}
+            {% if fact.supersedes_id %}<div><dt>Supersedes</dt><dd><code>{{ fact.supersedes_id }}</code></dd></div>{% endif %}
           </dl>
 
           {% if fact.reject_reason %}
@@ -202,7 +195,6 @@
                 <button type="submit" class="btn btn--danger btn--small">Reject</button>
               </form>
             </div>
-            <p class="hint">Accept as-is, edit (saves a new manual version and supersedes this one), or reject. Every action is checked against this fact's ETag.</p>
           </div>
           {% elif not is_closed %}
           <p class="hint fact-closed-note">No further actions for a {{ f_status }} fact.</p>
@@ -213,7 +205,7 @@
       {% else %}
       <div class="empty-state" role="status">
         <p class="empty-state__title">No facts yet</p>
-        <p>Normalize the applicant note or add a manual fact below. With zero accepted facts, a decision stays <code>needs_review</code>.</p>
+        <p>Normalize the note or add a manual fact.</p>
       </div>
       {% endif %}
     </section>
@@ -223,7 +215,7 @@
       <div class="card-head">
         <div>
           <h2 id="manual-fact-heading">Add manual fact</h2>
-          <p class="hint">Saved immediately as <code>accepted</code> with <code>manual</code> provenance at version 1. Only one active fact per field path is allowed.</p>
+          <p class="hint">Saved as accepted (manual, v1). One active fact per field.</p>
         </div>
       </div>
       <form method="post" action="/cases/{{ profile_id }}/facts/manual" class="form-stack">
@@ -249,7 +241,7 @@
           </div>
         </div>
         <datalist id="fact-value-options"></datalist>
-        <p class="hint" id="manual-fact-hint" data-fact-hint>Choose a field to see its type, range, and allowed values. Booleans are <code>true</code> or <code>false</code>.</p>
+        <p class="hint" id="manual-fact-hint" data-fact-hint>Select a field to see its type and allowed values.</p>
         <div class="form-actions">
           <button type="submit" class="btn btn--primary">Add manual fact</button>
         </div>
@@ -279,7 +271,7 @@
       </dl>
       {% if scheme_obj.source_urls %}
       <div class="source-list">
-        <h3 class="mini-heading">Scheme sources</h3>
+        <h3 class="mini-heading">Sources</h3>
         <ul class="link-list">
           {% for source_url in scheme_obj.source_urls %}
           <li>
@@ -295,12 +287,9 @@
       {% endif %}
       {% endif %}
 
-      <h3 class="mini-heading">Profile metadata</h3>
+      <h3 class="mini-heading">Profile</h3>
       <dl class="meta-grid">
-        <div><dt>Label</dt><dd>{{ profile.synthetic_label }}</dd></div>
         <div><dt>Profile</dt><dd><code>{{ profile.profile_id }}</code></dd></div>
-        <div><dt>State</dt><dd>{{ profile.state }}</dd></div>
-        <div><dt>As-of</dt><dd>{{ profile.as_of }}</dd></div>
         <div><dt>Version</dt><dd>v{{ profile.version }}</dd></div>
         <div><dt>Created</dt><dd>{{ profile.created_at }}</dd></div>
       </dl>
@@ -309,17 +298,16 @@
     <section class="card decision-panel" aria-labelledby="decision-heading">
       <div class="card-head">
         <div>
-          <h2 id="decision-heading">Decision panel</h2>
-          <p class="hint">{{ profile.scheme }} · as-of {{ profile.as_of }}</p>
+          <h2 id="decision-heading">Decision</h2>
         </div>
       </div>
 
       {% if is_closed %}
-      <p class="notice notice--archived" role="status"><span aria-hidden="true">▣</span> <strong>Archived scheme.</strong> No preview or new decision can be created for {{ profile.scheme }}.</p>
+      <p class="notice notice--archived" role="status"><span aria-hidden="true">▣</span> <strong>Archived scheme.</strong> No preview or new decision for {{ profile.scheme }}.</p>
       {% elif preview and preview.stale %}
       <div class="alert alert--warning" role="status">
         <p><strong>Preview unavailable — stale or unverified sources.</strong></p>
-        <p class="hint">Decision creation is blocked until policy sources and rule validity are verified for this as-of date (<code>stale_source</code>).</p>
+        <p class="hint">Decision creation is blocked until sources are verified for this as-of date.</p>
       </div>
       {% elif preview and preview.outcome is not none %}
       {% set prev_out = (preview.outcome|string)|lower %}
@@ -335,7 +323,6 @@
         <span class="label-text">Current preview</span>
         <span class="badge badge--pending badge--lg"><span aria-hidden="true">◌</span> PENDING</span>
       </p>
-      <p class="hint">A preview outcome appears once the case can be evaluated.</p>
       {% endif %}
 
       <h3 class="section-subhead">Rule trace</h3>
@@ -361,7 +348,7 @@
           </div>
 
           {% if rule.informational %}
-          <p class="informational"><span class="label-text">Informational:</span> {{ rule.informational }} <span class="hint">(excluded from outcome aggregation)</span></p>
+          <p class="informational"><span class="label-text">Informational:</span> {{ rule.informational }} <span class="hint">(not counted in outcome)</span></p>
           {% endif %}
           {% if rule.used_fields %}
           <p class="rule-meta"><span class="label-text">Uses:</span> {% for field_name in rule.used_fields %}<code>{{ field_name }}</code>{% if not loop.last %}, {% endif %}{% endfor %}</p>
@@ -374,10 +361,9 @@
           <div class="citation-list">
             {% for cite in rule.policy_citations %}
             <figure class="citation">
-              <figcaption><span class="label-text">Policy citation</span> · <code>{{ cite.doc_id }}</code> · <code>{{ cite.doc_version }}</code> · page {{ cite.page }}</figcaption>
+              <figcaption><span class="label-text">Policy citation</span> · <code>{{ cite.doc_id }}</code> · page {{ cite.page }}</figcaption>
               <blockquote class="policy-quote">{{ cite.paragraph }}</blockquote>
               <p class="badge badge--policy"><span aria-hidden="true">§</span> policy quote matched verbatim; threshold manually reviewed</p>
-              <p class="citation-meta">Rule {{ cite.rule_id }} v{{ cite.rule_version }} · verified {{ cite.verified_at }} · offsets {{ cite.start_char }}–{{ cite.end_char }} · hash <code class="hash">{{ cite.quote_hash }}</code></p>
             </figure>
             {% endfor %}
           </div>
@@ -419,11 +405,11 @@
         <input type="hidden" name="csrf_token" value="{{ csrf_token|default('') }}">
         <input type="hidden" name="idempotency_key" value="{{ idempotency_key|default('') }}">
         <button type="submit" class="btn btn--primary btn--wide">Make decision</button>
-        <p class="hint">Creates an immutable decision with the rule trace, input-fact hashes, and policy-citation snapshot. Re-submitting this page's form is idempotent.</p>
+        <p class="hint">Immutable record with rule trace, fact hashes, and citations.</p>
       </form>
       {% else %}
       <button type="button" class="btn btn--primary btn--wide" disabled aria-disabled="true">Make decision (archived)</button>
-      <p class="hint">Archived schemes cannot receive new decisions (<code>scheme_closed</code>).</p>
+      <p class="hint">Archived schemes cannot receive new decisions.</p>
       {% endif %}
     </section>
   </aside>

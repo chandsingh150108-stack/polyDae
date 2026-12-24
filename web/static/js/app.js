@@ -128,7 +128,6 @@
         tokens = enumRaw.split(",");
         parts.push("Allowed: " + tokens.join(", "));
       }
-      parts.push("Invalid values are rejected.");
       hint.textContent = parts.join(" · ");
 
       if (datalist) {
